@@ -40,3 +40,7 @@ EDGE is an AI-first modding platform for Cyberpunk 2077 (GitHub organisation Edg
 - **Side bar views follow the Search and Filter rule** (the owner, 2026-12-20, with one Clear button, `clear-all`, directly right of the funnel, 2026-12-23; EDGEweb's `CLAUDE.md`).
 - **Writing files on this PC:** with Write and Edit, not shell heredocs; files are LF (`.gitattributes`); read the diff before committing.
 - **EDGEweb's requests** need no owner approval; do them within this file's other rules.
+
+## Dashboard (EDGEweb)
+
+EDGEdb's object in EDGEweb's `docs/assets/dashboard/status.js` (added by EDGEweb 2026-12-24, code **GD**, so the owner's refs GD1, GD2 do not clash with the slices DB1 to DB5) is kept by the session that works on EDGEdb, in a private worktree off EDGEweb's `origin/main`, pushed by rebase. Edit only EDGEdb's object, set `checkedBy`, and leave the fields EDGEweb's `refresh.py` writes. Update it with any change to EDGEdb's state: a slice built or done, a hand test added or run, something waited on or done, an owner item. Never mark a test passed that this repo's docs do not. Run EDGEweb's `python tools/dashboard/phases.py` before committing there.
