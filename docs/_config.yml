@@ -25,6 +25,8 @@ nav:
     url: /
   - title: Design
     url: /design.html
+  - title: API
+    url: /api.html
   - title: Dev setup
     url: /dev-setup.html
   - title: Changelog

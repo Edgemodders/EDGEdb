@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/brand/banner.png" alt="EDGEdb: every game file, record and link, and what calls what" width="100%"></p>
 
 <p align="center">
-<img src="docs/assets/brand/badges/status.svg" alt="status: scaffold">
+<img src="docs/assets/brand/badges/status.svg" alt="status: early build">
 <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
 <img src="docs/assets/brand/badges/builds.svg" alt="builds: 2.5 and 2.51">
 <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -10,7 +10,7 @@
 
 # EDGEdb
 
-> **Status: scaffold, 2026-12-24.** Nothing to use yet. The design is in the [docs](https://edgemodders.github.io/EDGEdb/design.html).
+> **Status: early build, 2026-12-24.** Nothing to use yet. Built: DB1, the API ([its page](https://edgemodders.github.io/EDGEdb/api.html)), tested against made-up sample data; not on the server yet. The design is in the [docs](https://edgemodders.github.io/EDGEdb/design.html).
 
 EDGEdb is a read-only database of the shipped Cyberpunk 2077 game files, for stock 2.5 and 2.51. Pick a file, a TweakDB record, a material, a scene or a world sector, and see what it is, which files refer to it, what it points to, and where a trail stops because the game does not ship the file it asks for.
 

@@ -1,0 +1,63 @@
+// The EDGEdb API: read-only JSON over HTTP. docs/api.md describes the routes; docs/design.md the reasons.
+
+import express from 'express';
+import type { Config } from './config.js';
+import type { Db } from './db.js';
+import { errors, Gate, HttpError, RateLimit, whoIs } from './http.js';
+import { coreRoutes } from './routes/core.js';
+import { searchRoutes } from './routes/search.js';
+import { studyRoutes } from './routes/studies.js';
+import { tableRoutes } from './routes/tables.js';
+
+export interface AppDeps {
+  config: Config;
+  db: Db;
+  log?: (line: string) => void;
+  /** For tests: the clock the rate limit reads. */
+  now?: () => number;
+}
+
+export function createApp({ config, db, log = console.error, now }: AppDeps): express.Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('etag', false);
+  app.set('query parser', 'simple');
+
+  app.use((_req, res, next) => {
+    res.set({
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer',
+      'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+    });
+    next();
+  });
+
+  // GET for every question, POST for the SQL console only.
+  app.use((req, _res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || (req.method === 'POST' && req.path === '/api/sql')) return next();
+    next(new HttpError(405, 'EDGEdb only answers questions: GET, and POST for the SQL console.'));
+  });
+
+  const limit = new RateLimit(config.ratePerMinute, now);
+  app.use((req, res, next) => {
+    if (req.path === '/health') return next();
+    if (!limit.take(whoIs(req, config).key)) {
+      res.set('retry-after', '60');
+      return next(new HttpError(429, 'Too many questions in a minute. Wait a moment and try again.'));
+    }
+    next();
+  });
+
+  const heavy = new Gate(config.heavyConcurrency);
+  const router = express.Router();
+  coreRoutes(router, db);
+  studyRoutes(router, db);
+  searchRoutes(router, db, config, heavy, log);
+  tableRoutes(router, db, config, heavy);
+  app.use(router);
+
+  app.use((_req, _res, next) => next(new HttpError(404, 'No such route.')));
+  app.use(errors(log));
+  return app;
+}

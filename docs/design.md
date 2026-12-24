@@ -4,7 +4,7 @@ title: Design
 
 # EDGEdb design
 
-**Draft 0.1, 2026-12-24.** Sections are marked **Decided** (the owner said so) or **Proposed** (to agree). Nothing is built yet.
+**Draft 0.2, 2026-12-24.** Sections are marked **Decided** (the owner said so) or **Proposed** (to agree). DB1, the API, is built: [the API](api.html).
 
 ## What EDGEdb is
 
@@ -28,7 +28,7 @@ The database itself is not in this repository and never will be. It is built fro
 | Access | The API sits behind a user login: the EDGEmods sign-in |
 | Signing in from VS Code | The EDGEmods extension lends EDGEdb a narrow pass, with VS Code's own consent prompt (below). This changes EDGEmods' R4a choice, which gave other extensions no token |
 | The server | PostgreSQL on the edgemods.ai server; the API on its own port. The database is about 30 GB. A larger machine is coming (2026-12-24) |
-| Publishing the game data | The question goes into the owner's request to CD Projekt RED |
+| Publishing the game data | The question goes into the owner's request to CD Projekt RED. Until then the site stays private while it is built and tested; the specifics go to CD Projekt RED when it is time (the owner, 2026-12-24, with the go for DB1) |
 | The name | EDGEdb ("EDGEdb for Cyberpunk 2077" where it needs telling apart from the former EdgeDB, now Gel) |
 
 ## The server (Proposed)
@@ -74,6 +74,28 @@ A rebuilt **EDGEdb** extension under Edgemodders, following the rules every EDGE
 - The graph and heatmap in editor tabs, reusing the web pages' drawing, instead of opening the browser.
 - An MCP server with the same read-only questions, as every EDGE feature ships in the UI and for assistants.
 
+## DB1 built (2026-12-24)
+
+The owner: "You can start DB1". Written new in TypeScript, not copied: the original carries no licence yet, so it was read only for its database layout and its answers. Details in [the API](api.html).
+
+| Part | Where |
+|---|---|
+| The service | `api/src/app.ts` (Express 5.2.1), `api/bin/edgedb-api.mjs`, settings in `api/src/config.ts` |
+| The routes | `api/src/routes/`: `core.ts` (catalogs, names, references, copies, explanations), `studies.ts` (scenes, quests, sectors), `search.ts` (the search and a key's dossier), `tables.ts` (structures, the table browser, the SQL console) |
+| Words | `api/src/text.ts`: one way of splitting and matching words for every route |
+| Hardening | `api/src/http.ts` (who is asking, paging, the rate limit, the heavy-query gate, errors), `api/src/db.ts` (read-only sessions, timeouts) |
+| The layout it reads | `api/sql/schema.sql` |
+| Tests | `api/test/`: 36 tests against a made-up sample (`fixture.sql`), through a read-only login, in Docker on a PC and as a service on GitHub |
+
+Settled while building:
+
+| Point | Settled |
+|---|---|
+| Answers | The original's routes and JSON, so its explorer and extension work against it; a failing search section says `unavailable` instead of the database's error |
+| Who is asking | Until DB2, by address; behind the gate, by the person nginx names. Admin rights only from the gate, or on a PC with `EDGEDB_LOCAL_ADMIN` |
+| The SQL console and the deep document search | Admins only by default |
+| Left for later | The graph, `/api/path` and the heatmap (DB5); the explorer's pages (with the extension's views); the texture preview, never on the server |
+
 ## Slices (Proposed)
 
 | Slice | What | Its test |
@@ -88,6 +110,6 @@ A rebuilt **EDGEdb** extension under Edgemodders, following the rules every EDGE
 
 | Question | Whose |
 |---|---|
-| What the public may see before CD Projekt RED answers: everything, or reference data (names, links between files) with decoded content for admins only | The owner |
+| What the public may see once the site opens: everything, or reference data (names, links between files) with decoded content for admins only. Not urgent: the site stays private while it is built and tested (the owner, 2026-12-24) | The owner, with CD Projekt RED |
 | The original's MIT licence, so its code can be reused | The team member |
 | The database's schema, kept in step between the admin's loader and the API | The database admin, with this repository |

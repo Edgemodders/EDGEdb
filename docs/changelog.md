@@ -14,6 +14,10 @@ How to keep it (the convention in every Edgemodders repo):
 
 ## Unreleased
 
+### New
+
+- The EDGEdb API: read-only answers about the game files (names, references both ways, stored copies, explanations of missing files, scenes, quests, world sectors, imported structures, one search box across all of them), with the original's routes and answers. Every session is read-only, every question times out, there is a rate limit per person, errors tell a visitor nothing internal, and the SQL console is for admins.
+
 ### Other
 
 - The repository, its docs site and its brand images.
