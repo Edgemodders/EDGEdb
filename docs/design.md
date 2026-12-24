@@ -24,7 +24,7 @@ The database itself is not in this repository and never will be. It is built fro
 | Question | Decision |
 |---|---|
 | Where it lives | A new repository, `Edgemodders/EDGEdb` (this one), with the usual scaffolding. The original stays the team member's |
-| Licence | MIT. The team member puts MIT on the original, so its code can be reused here |
+| Licence | MIT. The original carries MIT since 2026-12-24 (jjsr420/EDGEdb b87011f), so its code can be reused here; a file that takes code from it keeps its copyright line ("Copyright (c) 2026 jjsr420") in `NOTICE` |
 | Access | The API sits behind a user login: the EDGEmods sign-in |
 | Signing in from VS Code | The EDGEmods extension lends EDGEdb a narrow pass, with VS Code's own consent prompt (below). This changes EDGEmods' R4a choice, which gave other extensions no token |
 | The server | PostgreSQL on the edgemods.ai server; the API on its own port. The database is about 30 GB. A larger machine is coming (2026-12-24) |
@@ -76,7 +76,7 @@ A rebuilt **EDGEdb** extension under Edgemodders, following the rules every EDGE
 
 ## DB1 built (2026-12-24)
 
-The owner: "You can start DB1". Written new in TypeScript, not copied: the original carries no licence yet, so it was read only for its database layout and its answers. Details in [the API](api.html).
+The owner: "You can start DB1". Written new in TypeScript, not copied: the original carried no licence then (MIT came later the same day), so it was read only for its database layout and its answers. Details in [the API](api.html).
 
 | Part | Where |
 |---|---|
@@ -111,5 +111,4 @@ Settled while building:
 | Question | Whose |
 |---|---|
 | What the public may see once the site opens: everything, or reference data (names, links between files) with decoded content for admins only. Not urgent: the site stays private while it is built and tested (the owner, 2026-12-24) | The owner, with CD Projekt RED |
-| The original's MIT licence, so its code can be reused | The team member |
 | The database's schema, kept in step between the admin's loader and the API | The database admin, with this repository |
