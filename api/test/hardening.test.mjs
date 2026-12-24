@@ -44,6 +44,20 @@ describe('hardening', { skip }, () => {
     }
   });
 
+  test('behind the gate, a request without its user header is refused; /health stays open', async () => {
+    const gated = await start({ EDGEDB_TRUST_GATE: '1' });
+    try {
+      const r = await gated.json('/api/names');
+      assert.equal(r.status, 401);
+      assert.match(r.body.error, /Sign in to EDGEmods/);
+      assert.equal((await gated.json('/api/names', { headers: { 'x-edgedb-user': 'bad user\n' } })).status, 401, 'a malformed user is nobody');
+      assert.equal((await gated.json('/health')).status, 200);
+      assert.equal((await gated.json('/api/names', { headers: { 'x-edgedb-user': 'auth0|1' } })).status, 200);
+    } finally {
+      await gated.close();
+    }
+  });
+
   test('the SQL console: admins only by default; off means off', async () => {
     const t = await start();
     try {

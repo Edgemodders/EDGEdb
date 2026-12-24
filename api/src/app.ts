@@ -39,6 +39,13 @@ export function createApp({ config, db, log = console.error, now }: AppDeps): ex
     next(new HttpError(405, 'EDGEdb only answers questions: GET, and POST for the SQL console.'));
   });
 
+  // Behind the sign-in gate (DB2), every question must come through it: a request without the gate's user header
+  // reached the API some other way, and is refused. /health stays open for the server's own checks on 127.0.0.1.
+  app.use((req, _res, next) => {
+    if (!config.trustGate || req.path === '/health' || whoIs(req, config).user) return next();
+    next(new HttpError(401, 'Sign in to EDGEmods to use EDGEdb.'));
+  });
+
   const limit = new RateLimit(config.ratePerMinute, now);
   app.use((req, res, next) => {
     if (req.path === '/health') return next();

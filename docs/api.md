@@ -22,8 +22,17 @@ All from the environment: on the server, its own settings file (not EDGEmods'); 
 | `EDGEDB_HEAVY_CONCURRENCY` | `3` | Searches and table word-searches running at once; the next 50 wait, then 503 |
 | `EDGEDB_SQL` | `admin` | The SQL console: `off`, `admin` or `on` |
 | `EDGEDB_DEEP_SEARCH` | `admin` | Searching the planning documents' bodies (about 500 MB): `off`, `admin` or `on` |
-| `EDGEDB_TRUST_GATE` | off | `1`: trust nginx's `X-EDGEdb-User` and `X-EDGEdb-Admin`, set after its sign-in check (DB2). Only behind that nginx |
+| `EDGEDB_TRUST_GATE` | off | `1`: trust nginx's `X-EDGEdb-User` and `X-EDGEdb-Admin`, set after its sign-in check (`deploy/nginx/edgedb.locations.conf`), and refuse every request without the user header (401) except `/health`. Only behind that nginx |
 | `EDGEDB_LOCAL_ADMIN` | off | `1`: every request counts as an admin's. For a PC only; it refuses to start unless listening on 127.0.0.1 |
+
+## Signing in
+
+On the server, EDGEdb answers at `https://edgemods.ai/edgedb/` (so `/edgedb/api/names` is `/api/names` below), only for someone signed in to EDGEmods: a browser with its EDGEmods session, or a tool with an EDGEdb pass in `Authorization: Bearer edb_…`. In VS Code, ask for the pass with `vscode.authentication.getSession('edgemods', ['edgedb'], { createIfNone: true })`; the EDGEmods extension answers, after VS Code asks the player once. A pass lasts 15 minutes: ask VS Code again before calling, and on a 401.
+
+| Answer | Means |
+|---|---|
+| 401 `{ "error": …, "signIn": "/signin?return=/edgedb/" }` | Not signed in, or the pass ended |
+| 403 `{ "error": … }` | Signed in, but EDGEdb is not open to this account (admins only while the site is private) |
 
 ## Routes
 

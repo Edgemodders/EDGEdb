@@ -52,7 +52,7 @@ Proposed for the API:
 | Hardening | Raw SQL for admins only; a limit on request size; per-user rate limits; no internal error text to visitors; no local file paths in answers; no texture preview (it needs the game) |
 | Memory | A swap file as a safety net until the larger machine; then measure |
 
-## Signing in (Decided in outline, details Proposed)
+## Signing in (Decided in outline; built in DB2, below)
 
 One sign-in for the website, the EDGEmods extension and EDGEdb.
 
@@ -95,6 +95,19 @@ Settled while building:
 | Who is asking | Until DB2, by address; behind the gate, by the person nginx names. Admin rights only from the gate, or on a PC with `EDGEDB_LOCAL_ADMIN` |
 | The SQL console and the deep document search | Admins only by default |
 | Left for later | The graph, `/api/path` and the heatmap (DB5); the explorer's pages (with the extension's views); the texture preview, never on the server |
+
+## DB2 built (2026-12-24)
+
+The owner: "Please continue with GD3". EDGEdb lives at `https://edgemods.ai/edgedb/`, inside edgemods.ai's own nginx site, so a browser's EDGEmods session cookie rides along. EDGEmods' half is in its `docs/design.md`, "EDGEdb's sign-in".
+
+| Part | Built |
+|---|---|
+| nginx | `deploy/nginx/edgedb.locations.conf`, included in edgemods.ai's server block: `auth_request` to EDGEmods' `GET /api/v1/edgedb/check`, then `/edgedb/…` to `127.0.0.1:8801/…` with nginx's own `X-EDGEdb-User` and `X-EDGEdb-Admin` (a client's copies are replaced), without the cookie or the pass. 401 and 403 answer in JSON, the 401 with where to sign in. The check location is internal |
+| The API | With `EDGEDB_TRUST_GATE=1` it refuses any request without a valid user header (401), so reaching port 8801 some other way gets nothing; `/health` stays open for the server's own checks |
+| Who | EDGEmods decides (`EDGEMODS_EDGEDB_ACCESS`): admins only while the site is private, then everyone signed in |
+| VS Code | The EDGEdb extension (DB4) asks `vscode.authentication.getSession('edgemods', ['edgedb'])`; VS Code asks the player once; the EDGEmods extension answers with a 15-minute EDGEdb-only pass as the session's `accessToken`, sent as `Authorization: Bearer edb_…`. Ask VS Code again before each call, or when a call answers 401: the pass is kept and replaced 5 minutes before it ends |
+| Tests | `api/test/gate.test.mjs` runs the snippet in a real nginx (Docker, `nginx:stable-alpine`) in front of the real API, with a stand-in for EDGEmods' check: 8 tests (nobody, a pass, a cookie, the SQL console for an admin and not a player claiming to be one, claimed headers alone, a refusal, the check from outside). Plus the API's own gate test. On 2026-12-24 a scripted run also put EDGEmods' real code (with a stand-in Auth0) behind the same nginx: a real pass worked, a player, an expired pass and EDGEmods' own token were refused |
+| Not yet | VS Code's prompt is tried with the EDGEdb extension (DB4). On the server it waits for DB3 and the owner's yes |
 
 ## Slices (Proposed)
 
