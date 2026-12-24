@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.vsix
+*.tsbuildinfo
+
+# Settings and secrets: never in git
+.env
+.env.*
+
+# Game files and anything taken from them: never in git
+*.archive
+*.cr2w
+*.xbm
+*.mesh
+*.bin
+*.glb
+
+# Databases, dumps and data, local or downloaded: never in git
+*.sqlite
+*.sqlite-*
+*.db
+*.db-wal
+*.db-shm
+*.dump
+*.sql.gz
+data/
+
+# Logs and editor files
+*.log
+.vscode/
+.DS_Store
+Thumbs.db

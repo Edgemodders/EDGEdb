@@ -1,0 +1,37 @@
+# GitHub Pages (Jekyll) settings for the docs site.
+# Every markdown page in docs/ renders with the HUD layout in _layouts/default.html.
+# Built and deployed by .github/workflows/pages.yml.
+# This is EDGEdb's developer docs site, not the EDGEdb explorer or API itself.
+
+title: EDGEdb
+url: https://edgemodders.github.io
+baseurl: /EDGEdb
+repo: https://github.com/Edgemodders/EDGEdb
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+# Status bar links, in order.
+nav:
+  - title: Docs
+    url: /
+  - title: Design
+    url: /design.html
+  - title: Dev setup
+    url: /dev-setup.html
+  - title: Changelog
+    url: /changelog.html
+  - title: EDGEmods
+    url: https://edgemodders.github.io/EDGEmods/
+  - title: EDGEkit
+    url: https://edgemodders.github.io/EDGEkit/
+  - title: GitHub
+    url: https://github.com/Edgemodders/EDGEdb

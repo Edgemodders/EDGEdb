@@ -1,0 +1,42 @@
+# EDGEdb: notes for Claude sessions
+
+EDGEdb is a read-only database of the shipped Cyberpunk 2077 game files (stock 2.5 and 2.51): stored files, references both ways, names, TweakDB records, materials, scenes, world sectors and quests. Two parts: an **API** on the edgemods.ai server, behind the EDGEmods sign-in, and an **extension** for VS Code and EDGEkit. Read [docs/design.md](docs/design.md) first.
+
+## Status and next step
+
+- **Created 2026-12-24 by the EDGEmods session, with the owner's yes** ("Yes and set up the usual scaffolding"): README, MIT licence, this file, the docs site (HUD layout, Pages workflow), brand images (icon "DB", the activity bar icon: the brackets around a database). No code.
+- **It rebuilds a team member's project**, [jjsr420/EDGEdb](https://github.com/jjsr420/EDGEdb), cloned read-only on the dev PC at `E:\Modding\Cyberpunk 2077\EDGEdb-original`. There: `pg/` (Node API over PostgreSQL, explorer, graph, heatmap, MCP server), `edgedb/` (Python indexer), `clients/edgedatabase/` (a small extension). **Reuse its code only once it carries the MIT licence** (the owner: the team member adds it). Never run anything from it without the owner's say.
+- **Decided by the owner, 2026-12-24** (docs/design.md, "Decided"): the API behind the EDGEmods sign-in; PostgreSQL on the edgemods.ai server, the API on its own port (8801 is free), the database about 30 GB; the EDGEmods extension lends EDGEdb a narrow pass with VS Code's consent prompt; publishing the game data goes into the owner's request to CD Projekt RED.
+- **The server**: PostgreSQL 18.4 is installed, with database `edgedb` (owner login `edge`), loaded by an outside database admin (login `dbadmin`); nightly dumps to `s3://edgemodders/postgres/edgedb/`. Server work goes through the "Lost Realms Server Monitor" session, as for EDGEmods. Nginx changes, new services and new settings files need the owner's yes on the server's side.
+- **Next:** DB1, the API rebuilt and hardened, on a PC with a small sample (docs/design.md, "Slices"), once the owner says go.
+
+## The EDGE platform
+
+EDGE is an AI-first modding platform for Cyberpunk 2077 (GitHub organisation Edgemodders). Each tool has its own repo and `CLAUDE.md`, checked out as siblings under `E:\Modding\Cyberpunk 2077\`. Read a sibling's notes before relying on it; another session may be working in it.
+
+| Tool | What EDGEdb gets from it |
+|---|---|
+| EDGEmods | **Owns the sign-in.** Its server answers nginx's check for EDGEdb; its extension lends the EDGEdb pass. Changes there are the EDGEmods session's |
+| EDGEkit | The editor that bundles the extensions; ask with a `request` issue when EDGEdb's extension is ready |
+| EDGEweb | The dashboard and the wiki |
+| REDbridge | WolvenKit's engine (GPL-3.0): only as a separate process, never linked |
+
+**How the tools work together:** one tool owns each job and the others call it, through an exported extension API or MCP tools, never by importing each other's code. Each still works alone, with a fallback.
+
+## Conventions
+
+- Commit straight to `main` in small logical commits and push; agree the plan in chat first. Plain, short sentences; tables for facts; mark anything unverified as unverified.
+- **Git identity:** per repo, `CyberbuildsAI` with the no-reply email (`340969962+CyberbuildsAI@users.noreply.github.com`), plus `credential.https://github.com.username CyberbuildsAI`. Never change the global identity. Push with `GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never timeout 120 git push`.
+- **Changelog:** `docs/changelog.md`, **Unreleased** on top, grouped **New**, **Changed**, **Fixed**, **Other**; a line with each change a player or modder would notice. The extension gets its own `CHANGELOG.md` in its folder when it exists.
+- **README at each release:** the status line names the version; draw the status badge again (`tools/brand/badges.py`).
+- **The wiki at each release:** this repo's session brings EDGEweb's pages about EDGEdb up to the released version, after the release, never ahead of it.
+- **Never commit game files, the database, dumps, or data extracted from the game.** `.gitignore` keeps the usual ones out; check each commit anyway. Test data is synthetic or a tiny sample the owner agrees.
+- **Untrusted input:** names and text in the database come from game files and, in places, from people. Escape everything the explorer or a webview draws.
+- **Secrets** go in the server's settings file or GitHub's secrets, never in a chat, an issue, a commit or a log.
+- **License boundary:** this repo is MIT. Talk to REDbridge (GPL-3.0) only as a separate process.
+- **Do not change other EDGE repos from here**; needs go to them as `request` issues, or to their sessions.
+- **The mission decides UI questions:** modding for everyone, especially non-coders. Plain words first, raw values one click away. Every feature ships in the UI and the MCP server together.
+- **House style** is the HUD look; the REDnode HUD theme for any VS Code UI. **Editor pictures wear the REDnode HUD theme** (the owner, 2026-12-20; EDGEweb's `CLAUDE.md`).
+- **Side bar views follow the Search and Filter rule** (the owner, 2026-12-20, with one Clear button, `clear-all`, directly right of the funnel, 2026-12-23; EDGEweb's `CLAUDE.md`).
+- **Writing files on this PC:** with Write and Edit, not shell heredocs; files are LF (`.gitattributes`); read the diff before committing.
+- **EDGEweb's requests** need no owner approval; do them within this file's other rules.
