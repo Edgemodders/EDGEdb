@@ -30,6 +30,7 @@ The database itself is not in this repository and never will be. It is built fro
 | The server | PostgreSQL on the edgemods.ai server; the API on its own port. The database is about 30 GB. A larger machine is coming (2026-12-24) |
 | Publishing the game data | The question goes into the owner's request to CD Projekt RED. Until then the site stays private while it is built and tested; the specifics go to CD Projekt RED when it is time (the owner, 2026-12-24, with the go for DB1) |
 | The name | EDGEdb ("EDGEdb for Cyberpunk 2077" where it needs telling apart from the former EdgeDB, now Gel) |
+| Which game build | **Only stock 2.51 going forward** (the owner, 2026-12-26: "We only care about the 2.51 database going forward"). A rebuild needs only a 2.51 install (the dev PC's matches all 60 files of the 2.51 profile), not 2.5_RedModFix. The admin's dump holds both builds: in the core tables about half the rows are 2.5's (`edb_edges` 5,044,207 of 10,089,822), and 69 tables say their build in a `catalog` column; the largest structure tables (`s_tails.pages`, `s_world_visible.node`, `s_p4_records.directory`) have no such column, and the per-build tables `edb_stock25_*` stand beside `edb_stock251_*`. How to load 2.51 only is for DB3, after working out how each structure schema marks its build |
 
 ## The server (Proposed)
 
