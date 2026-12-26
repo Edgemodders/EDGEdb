@@ -17,6 +17,7 @@ How to keep it (the convention in every Edgemodders repo):
 ### New
 
 - The EDGEdb API: read-only answers about the game files (names, references both ways, stored copies, explanations of missing files, scenes, quests, world sectors, imported structures, one search box across all of them), with the original's routes and answers. Every session is read-only, every question times out, there is a rate limit per person, errors tell a visitor nothing internal, and the SQL console is for admins.
+- Searching is fast on the full database: indexes for the words searched (`api/sql/search-indexes.sql`, added after a load), and the overview's counts ready when the API starts. The search box asks for one word of 3 letters or more.
 - EDGEdb uses your EDGEmods sign-in: at edgemods.ai/edgedb/ in a browser signed in to EDGEmods, and from VS Code with a short-lived pass the EDGEmods extension lends after asking you once. Admins only while it is being built.
 
 ### Other

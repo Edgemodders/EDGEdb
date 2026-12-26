@@ -109,6 +109,20 @@ The owner: "Please continue with GD3". EDGEdb lives at `https://edgemods.ai/edge
 | Tests | `api/test/gate.test.mjs` runs the snippet in a real nginx (Docker, `nginx:stable-alpine`) in front of the real API, with a stand-in for EDGEmods' check: 8 tests (nobody, a pass, a cookie, the SQL console for an admin and not a player claiming to be one, claimed headers alone, a refusal, the check from outside). Plus the API's own gate test. On 2026-12-24 a scripted run also put EDGEmods' real code (with a stand-in Auth0) behind the same nginx: a real pass worked, a player, an expired pass and EDGEmods' own token were refused |
 | Not yet | VS Code's prompt is tried with the EDGEdb extension (DB4). On the server it waits for DB3 and the owner's yes |
 
+## DB1 on the real database (2026-12-26)
+
+The database admin sent a `pg_dump` of the whole database (made 2026-12-24 with pg_dump 18.3, `--no-owner --no-privileges`, 12 GB, with a README of counts). It is a copy of the finished database, not the scripts that make it: rebuilding from a game install still needs the run order and the rest of the list given to the team member. The owner: "Yes, let's set it up", and not on C:.
+
+| Step | What happened |
+|---|---|
+| The archive | Its SHA-256 matches the admin's README; its log has no errors; it holds all 639 tables' data, and every table and schema the API reads |
+| The copy | Restored on the dev PC into a throwaway `postgres:18` container (`edgedb-real`, port 5544, its volume in Docker's disk on J:), the archive mounted read-only: 8 minutes with 8 workers, exit 0. Every count in the admin's README matches: 639 tables, 503 indexes, 0 views, 74 schemas, and the six spot-check row counts (`edb_edges` 10,089,822). 49 GB. A read-only login for the API, like the server's |
+| Every route | 40 calls, none failed; the SQL console refused a write. Most answers in 2 to 60 ms |
+| Slow at first | The search box 0.5 to 1.1 s warm (4.6 s cold); words under 3 letters 3.4 s; the overview's counts 2.8 s; a first page of `edb_edges` 2 to 5 s cold, 0.4 s warm (the disk, not the code); the table browser's search over every text column of `edb_edges` 7.5 s |
+| Fixed | Trigram indexes on the 16 name and path columns the search reads (`api/sql/search-indexes.sql`, added after a load: about 40 s and 860 MB): searches 0.1 to 0.3 s, names under 0.1 s. The search box asks for one word of 3 letters or more (shorter words still narrow it). The overview's counts are worked out when the API starts and refreshed in the background |
+| Left as it is | The table browser's search over every text column of a 10-million-row table (7.5 s, under the 10 s limit here; it may answer "took too long" on the server, where a column filter is the way); a deep page of names for a single letter (2.3 s) |
+| For DB3 | The server needs PostgreSQL's contrib package for `pg_trgm`, and runs `search-indexes.sql` after the load. A load there takes the same `pg_restore` (the server's 18.4 reads an 18.3 archive) |
+
 ## Slices (Proposed)
 
 | Slice | What | Its test |

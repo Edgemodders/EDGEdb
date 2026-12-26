@@ -42,10 +42,13 @@ export function coreRoutes(r: Router, db: Db): void {
     res.json({ catalogs: await rows(db, 'SELECT catalog, snapshot, generation, build, release, edge_count, imported_at FROM edb_catalogs ORDER BY catalog') });
   }));
 
-  // Counts over 10-million-row tables take a second or more; the data only changes on a load, so cache five minutes.
+  // Counts over 10-million-row tables take seconds (2.8 s on the real database, 2026-12-26), and the data only
+  // changes on a load. So they are worked out when the API starts, and after five minutes again in the background:
+  // a visitor waits only if the very first count has not finished.
   let stats: { at: number; body: unknown } | undefined;
-  r.get('/api/stats', route(async (_req, res) => {
-    if (!stats || Date.now() - stats.at > 300_000) {
+  let counting: Promise<void> | undefined;
+  const count = (): Promise<void> => (counting ??= (async () => {
+    try {
       const x = await rows<{ t: string; catalog: string; n: string }>(db, `
         SELECT 'names' t, catalog, count(*) n FROM edb_names GROUP BY catalog
         UNION ALL SELECT 'edges', catalog, count(*) FROM edb_edges GROUP BY catalog
@@ -54,8 +57,15 @@ export function coreRoutes(r: Router, db: Db): void {
         UNION ALL SELECT 'classifications', catalog, count(*) FROM edb_classifications GROUP BY catalog
         ORDER BY 1, 2`);
       stats = { at: Date.now(), body: { stats: x.map((y) => ({ table: y.t, catalog: y.catalog, rows: num(y.n) })) } };
+    } finally {
+      counting = undefined;
     }
-    res.json(stats.body);
+  })());
+  count().catch(() => undefined);
+  r.get('/api/stats', route(async (_req, res) => {
+    if (!stats) await count();
+    else if (Date.now() - stats.at > 300_000) count().catch(() => undefined);
+    res.json(stats!.body);
   }));
 
   r.get('/api/names', route(async (req, res) => {

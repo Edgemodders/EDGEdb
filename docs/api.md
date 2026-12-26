@@ -49,7 +49,7 @@ On the server, EDGEdb answers at `https://edgemods.ai/edgedb/` (so `/edgedb/api/
 | `GET /api/scenes?k=&path=`, `/api/scenes/key/<k>` | Scenes; one with its callers |
 | `GET /api/quests/resources?k=`, `/api/quests/target/<key>` | Quest phases; the quest nodes that target a key |
 | `GET /api/world/sectors?k=`, `/api/world/sector/<k>` | World sectors; one with its descriptors and up to 200 variants |
-| `GET /api/search?q=&per=&deep=` | Every section at once: names, records, labels, scripts, materials, classifications, scenes, world_sectors, quest_resources, documents |
+| `GET /api/search?q=&per=&deep=` | Every section at once: names, records, labels, scripts, materials, classifications, scenes, world_sectors, quest_resources, documents. `q` needs one word of 3 letters or more (400 otherwise); shorter words narrow its hits. Fast with `api/sql/search-indexes.sql` loaded |
 | `GET /api/key/<key>` | Everything about one key: the blocks that have rows |
 | `GET /api/structures`, `/api/structures/<schema>`, `/api/structures/<schema>/<table>` | The imported structure tables, and a page of one |
 | `GET /api/tables`, `/api/table/<schema>/<table>` | Every table a visitor may page through: the core `edb_*` tables and the `s_*` structures |

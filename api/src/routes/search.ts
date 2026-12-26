@@ -42,6 +42,9 @@ export function searchRoutes(r: Router, db: Db, config: Config, heavy: Gate, log
     const who = whoIs(req, config);
     const deep = str(req.query, 'deep') === '1' && allowed(config.deepSearch, who);
     const { words, phrase } = splitWords(term);
+    // Words under 3 letters match nearly every row and no index can find them; one longer word is needed, and then
+    // the short ones narrow its hits (measured on the real database, 2026-12-26: "a b" scanned every table).
+    if (!words.some((w) => w.length >= 3)) throw new HttpError(400, 'Type a word of 3 letters or more.');
     const sections: Section[] = [];
     const take = per + 1;
 

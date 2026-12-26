@@ -85,8 +85,12 @@ describe('the routes', { skip }, () => {
     assert.equal((await t.json('/api/search?q=test-plan')).body.sections.find((s) => s.section === 'documents').rows[0].hit, 'title');
   });
 
-  test('the search: at least 2 characters; per caps each section and says there is more', async () => {
+  test('the search: one word of 3 letters or more; per caps each section and says there is more', async () => {
     assert.equal((await t.json('/api/search?q=a')).status, 400);
+    const short = await t.json('/api/search?q=a%20b');
+    assert.equal(short.status, 400);
+    assert.match(short.body.error, /3 letters or more/);
+    assert.equal((await t.json('/api/search?q=cut%20do')).status, 200, 'a short word narrows a longer one');
     const names = (await t.json('/api/search?q=test&per=1')).body.sections.find((s) => s.section === 'names');
     assert.equal(names.rows.length, 1);
     assert.equal(names.more, true);
