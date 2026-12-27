@@ -28,7 +28,7 @@ The database itself is not in this repository and never will be. It is built fro
 | Access | The API sits behind a user login: the EDGEmods sign-in |
 | Signing in from VS Code | The EDGEmods extension lends EDGEdb a narrow pass, with VS Code's own consent prompt (below). This changes EDGEmods' R4a choice, which gave other extensions no token |
 | The server | PostgreSQL on the edgemods.ai server; the API on its own port. The database is about 30 GB. A larger machine is coming (2026-12-24) |
-| Publishing the game data | The question goes into the owner's request to CD Projekt RED. Until then the site stays private while it is built and tested; the specifics go to CD Projekt RED when it is time (the owner, 2026-12-24, with the go for DB1) |
+| Publishing the game data | The question goes into the owner's request to CD Projekt RED. Until then the site stays private while it is built and tested; the specifics go to CD Projekt RED when it is time (the owner, 2026-12-24, with the go for DB1). **2026-12-26, the owner:** the database, the API and the visualizations go on EDGEmods, private to the owner and the database admin, so CD Projekt RED can see exactly what we do when the owner forwards it; a sign-in for them comes when it is time. A precedent the owner noted: the REDmodding community's sound site, https://sounddb.redmodding.org/, serves information read from the game's sound files |
 | The name | EDGEdb ("EDGEdb for Cyberpunk 2077" where it needs telling apart from the former EdgeDB, now Gel) |
 | Which game build | **Only stock 2.51 going forward** (the owner, 2026-12-26: "We only care about the 2.51 database going forward"). A rebuild needs only a 2.51 install (the dev PC's matches all 60 files of the 2.51 profile), not 2.5_RedModFix. The admin's dump holds both builds: in the core tables about half the rows are 2.5's (`edb_edges` 5,044,207 of 10,089,822), and 69 tables say their build in a `catalog` column; the largest structure tables (`s_tails.pages`, `s_world_visible.node`, `s_p4_records.directory`) have no such column, and the per-build tables `edb_stock25_*` stand beside `edb_stock251_*`. How to load 2.51 only is for DB3, after working out how each structure schema marks its build |
 
@@ -123,6 +123,18 @@ The database admin sent a `pg_dump` of the whole database (made 2026-12-24 with 
 | Fixed | Trigram indexes on the 16 name and path columns the search reads (`api/sql/search-indexes.sql`, added after a load: about 40 s and 860 MB): searches 0.1 to 0.3 s, names under 0.1 s. The search box asks for one word of 3 letters or more (shorter words still narrow it). The overview's counts are worked out when the API starts and refreshed in the background |
 | Left as it is | The table browser's search over every text column of a 10-million-row table (7.5 s, under the 10 s limit here; it may answer "took too long" on the server, where a column filter is the way); a deep page of names for a single letter (2.3 s) |
 | For DB3 | The server needs PostgreSQL's contrib package for `pg_trgm`, and runs `search-indexes.sql` after the load. A load there takes the same `pg_restore` (the server's 18.4 reads an 18.3 archive) |
+
+## The cleaned edition, recovery-v1 (2026-12-27)
+
+On 2026-12-26 the team member published their database as releases of their repository, with the scripts' run order and notes (`docs/FULL_DATABASE.md`, `RUN_ORDER.md` in a study pack sent to the owner). Their **recovery-v1** release is the current edition their explorer uses, cleaned of personal details (they are fixing a few more): 347 tables, 129,942,874 rows, both builds. The owner: "go ahead and load the database".
+
+| Step | What happened |
+|---|---|
+| Download | `EDGEdb-complete.pgarchive`, 6,849,755,528 bytes in 26 parts, with their downloader (`tools/download_database.py --backup`) into `E:\Modding\EDGEdb-data\recovery-v1`: every part and the whole matched the release's SHA-256 values (`35b99d67…`), in 2.5 minutes |
+| Load | Into `edgedb_recovery` beside the first copy in the dev PC's container, with their settings (`pg_restore --no-owner --no-privileges --single-transaction --exit-on-error`): 5 minutes, exit 0. (A first try was cut off when the PC stopped; one transaction, so nothing half-loaded stayed) |
+| Check | Every one of the 347 tables and its row count matches their inventory (`pg/reference-tables.json`): 129,942,874 rows. 25 GB, against 49 GB for the December 24 dump |
+| The API | Every table it reads is there. The same 40 calls: none failed, the same speeds with `search-indexes.sql` (searches 0.1 to 0.3 s); only the table browser's search over all of `edb_edges` stays slow (7.9 s) |
+| For the server | This edition, not the December 24 dump: no personal details, the current layout, half the size. The server can download it from the release itself, so nothing needs uploading |
 
 ## Slices (Proposed)
 
