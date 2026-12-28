@@ -3,7 +3,7 @@ below:
 
 - web/: the explorer, graph, heatmap, console and documentation pages, their scripts and styles, copied from its
   pg/ folder by tools/sync-web.mjs, with their addresses made relative, inline scripts moved into files and the
-  Google Fonts links removed.
+  Google Fonts links removed, and a few edits of our own (OURS in tools/sync-web.mjs, such as the title).
 - api/src/routes/graph.ts: the graph, path and heatmap answers, ported from its pg/graph.mjs and pg/api.mjs to
   TypeScript, with this API's limits and fixes.
 

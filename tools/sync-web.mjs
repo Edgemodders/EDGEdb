@@ -4,13 +4,37 @@
 // Copyright (c) 2026 jjsr420; NOTICE). Their pages ask the site's root (/api/..., /app.css, /graph); here they live
 // under a folder, so the copy makes those addresses relative. Inline scripts move into files of their own and Google
 // Fonts links go (the fonts are in fonts-inline.css), so the pages run under a strict Content-Security-Policy and
-// contact nothing but edgemods.ai. Nothing else is changed: run it again after they update their pages.
+// contact nothing but edgemods.ai. Besides that, only the edits in OURS below: run it again after they update their
+// pages; an edit whose text is gone stops it, so it never ships half-applied.
 //
 //   node tools/sync-web.mjs <their checkout>        (writes web/, after emptying it)
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+/** Our own edits to their files, each found exactly once: [file, their text, ours, why]. */
+const OURS = [
+  ['explorer-home.js',
+    '<h1 class="hero-title"><span class="line">Explore</span><span class="line"><span class="edb">EDB</span><span class="dot">.</span></span></h1>',
+    '<h1 class="hero-title"><span class="line">Explore</span><span class="line"><span class="edge">EDGE</span><span class="edb">DB</span></span></h1>',
+    'the title reads "Explore EDGEDB", EDGE white and DB yellow, as EDGEmods writes its name (the owner, 2026-12-28)'],
+  ['app.css',
+    '.hero-title .edb { color: var(--yellow); }',
+    '.hero-title .edb { color: var(--yellow); }\n.hero-title .edge { color: var(--fg); }',
+    'EDGE in the page\'s white: site.css colours every span in a heading yellow'],
+];
+const applied = new Set();
+const ours = (file, text) => {
+  for (const [name, theirs, mine, why] of OURS) {
+    if (name !== file) continue;
+    applied.add(why);
+    const at = text.split(theirs).length - 1;
+    if (at !== 1) throw new Error(`sync-web: ${file} has ${at} copies of the text for "${why}"; update OURS`);
+    text = text.replace(theirs, mine);
+  }
+  return text;
+};
 
 const from = process.argv[2];
 if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
@@ -51,10 +75,12 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
     writeFileSync(join(web, page), html);
     notes.push(`${page}${n ? ` (${n} inline script${n > 1 ? 's' : ''} moved out)` : ''}`);
   }
-  for (const f of scripts) writeFileSync(join(web, f), relative(readFileSync(join(pg, f), 'utf8')));
-  for (const f of styles) writeFileSync(join(web, f), relative(readFileSync(join(pg, f), 'utf8')));
+  for (const f of scripts) writeFileSync(join(web, f), ours(f, relative(readFileSync(join(pg, f), 'utf8'))));
+  for (const f of styles) writeFileSync(join(web, f), ours(f, relative(readFileSync(join(pg, f), 'utf8'))));
   const icon = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'assets', 'brand', 'icon.png');
   if (existsSync(icon)) copyFileSync(icon, join(web, 'icon.png'));
-  console.log(`web/: ${pages.length} pages, ${scripts.length} scripts, ${styles.length} stylesheets from ${pg}`);
+  const missed = OURS.filter(([, , , why]) => !applied.has(why));
+  if (missed.length) throw new Error(`sync-web: no file for ${missed.map(([name]) => name).join(', ')} in OURS`);
+  console.log(`web/: ${pages.length} pages, ${scripts.length} scripts, ${styles.length} stylesheets from ${pg}, ${OURS.length} edits of ours`);
   for (const line of notes) console.log(`  ${line}`);
 }

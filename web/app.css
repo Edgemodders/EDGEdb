@@ -74,6 +74,7 @@ code { font-family: var(--mono); font-size: .8em; color: var(--yellow); backgrou
 .hero-title { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(46px, 7vw, 88px); line-height: .95; letter-spacing: .02em; margin: 14px 0 16px; }
 .hero-title .line { display: block; }
 .hero-title .edb { color: var(--yellow); }
+.hero-title .edge { color: var(--fg); }
 .hero-title .dot { color: var(--cyan); }
 .hero-lede { max-width: 60ch; font-size: 19px; color: var(--fg); margin: 0 0 20px; }
 .hero-search { display: flex; align-items: center; gap: 10px; max-width: 560px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--cyan); padding: 6px 8px 6px 14px; }

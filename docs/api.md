@@ -79,7 +79,7 @@ The team member's pages, served beside the API (on the server under `https://edg
 | `/console` | The SQL console and the table browser (the console itself answers admins only) |
 | `/docs.html`, `/docs-*.html` | Their built-in documentation |
 
-They live in `web/`, copied from the original's `pg/` folder by `node tools/sync-web.mjs <their checkout>`, which makes every address relative (so the pages work under `/edgedb/`), moves inline scripts into files, and drops the Google Fonts links. Run it again when their pages change, and read the diff. The API serves only files in `web/` whose names fit `name.html|js|css|png`, with a policy of their own: scripts only from these files, calls only to this API, no framing.
+They live in `web/`, copied from the original's `pg/` folder by `node tools/sync-web.mjs <their checkout>`, which makes every address relative (so the pages work under `/edgedb/`), moves inline scripts into files, drops the Google Fonts links, and makes our own few edits, listed in its `OURS` (the explorer's title reads "Explore EDGEDB", EDGE white and DB yellow, as EDGEmods writes its name). An edit whose text has gone from their page stops it. Run it again when their pages change, and read the diff. The API serves only files in `web/` whose names fit `name.html|js|css|png`, with a policy of their own: scripts only from these files, calls only to this API, no framing.
 
 ## Hardened (the differences from the original)
 

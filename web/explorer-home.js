@@ -72,7 +72,7 @@ function renderHomeHTML(ov) {
   return `<section class="hero">
     <div class="hero-copy">
       <div class="hero-eyebrow"><span class="signal-pip" aria-hidden="true"></span>EDGEdb database · shipped-file evidence</div>
-      <h1 class="hero-title"><span class="line">Explore</span><span class="line"><span class="edb">EDB</span><span class="dot">.</span></span></h1>
+      <h1 class="hero-title"><span class="line">Explore</span><span class="line"><span class="edge">EDGE</span><span class="edb">DB</span></span></h1>
       <p class="hero-lede">A guided way into the shipped files of Cyberpunk 2077. Start with a name, follow what it points to, or open any table in the data library.</p>
       <form class="hero-search" data-form="search" role="search" autocomplete="off">
         ${ico.search}
