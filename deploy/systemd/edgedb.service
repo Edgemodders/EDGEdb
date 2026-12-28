@@ -1,0 +1,56 @@
+# The EDGEdb API (api/), behind edgemods.ai's nginx at /edgedb/ (deploy/nginx/edgedb.locations.conf). Installed by
+# the steps in docs/install-database.md, Part B, which copy this file to /etc/systemd/system/edgedb.service; edit it
+# here and copy it again rather than editing the copy. The same shape as EDGEmods' own unit.
+#
+#   systemctl status edgedb          journalctl -u edgedb -f
+
+[Unit]
+Description=EDGEdb API (edgemods.ai/edgedb)
+Documentation=https://edgemodders.github.io/EDGEdb/install-database.html
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=edgedb
+Group=edgedb
+WorkingDirectory=/opt/edgedb/current
+# The settings: the read-only database login's address and the choices, root:edgedb 0640 (deploy/edgedb.env.example).
+EnvironmentFile=/etc/edgedb.env
+# Behind the gate: only nginx's own headers say who is asking, and a request without them is refused.
+Environment=EDGEDB_TRUST_GATE=1
+Environment=EDGEDB_HOST=127.0.0.1
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node api/bin/edgedb-api.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+# Hardening. The service reads its own code (root-owned, read-only to it), writes nothing, and talks only to
+# PostgreSQL and nginx on the loopback.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+UMask=0027
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

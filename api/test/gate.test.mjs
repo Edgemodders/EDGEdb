@@ -160,6 +160,12 @@ http {
     assert.equal((await get('/edgedb/api/catalogs', { authorization: 'Bearer edb_player' })).status, 200);
   });
 
+  test('a browser that is not signed in goes to EDGEmods\' sign-in, and comes back to EDGEdb after', async () => {
+    const res = await fetch(`${base}/edgedb/`, { headers: { accept: 'text/html,application/xhtml+xml' }, redirect: 'manual' });
+    assert.equal(res.status, 302);
+    assert.equal(new URL(res.headers.get('location'), base).pathname + new URL(res.headers.get('location'), base).search, '/signin?return=/edgedb/');
+  });
+
   test('claimed headers without a sign-in get nothing', async () => {
     const r = await get('/edgedb/api/names', { 'x-edgedb-user': 'google-oauth2|1', 'x-edgedb-admin': '1' });
     assert.equal(r.status, 401);
