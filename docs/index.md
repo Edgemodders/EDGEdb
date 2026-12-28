@@ -23,6 +23,6 @@ A read-only database of the shipped Cyberpunk 2077 game files: every stored file
 |---|---|---|
 | DB1 | The API, rebuilt and hardened, on a PC with sample data | Done 2026-12-24: its test, 36 automated tests against sample data, passes on the PC and on GitHub |
 | DB2 | The sign-in gate through EDGEmods | Built 2026-12-24: automated tests pass (EDGEdb 45, with the snippet in a real nginx; EDGEmods 19 more); signing in from VS Code waits for the extension (DB4) |
-| DB3 | On the server: service, read-only login, nginx | Planned |
+| DB3 | On the server: service, read-only login, nginx | In progress: the owner's yes 2026-12-28; the steps (`install-database.md`) with the server session. The pages on the site built the same day (design, "The pages on the site") |
 | DB4 | The extension, with Search and Filter | Planned |
 | DB5 | The graph and heatmap in VS Code, and the MCP tools | Planned |

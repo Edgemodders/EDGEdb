@@ -54,10 +54,32 @@ On the server, EDGEdb answers at `https://edgemods.ai/edgedb/` (so `/edgedb/api/
 | `GET /api/structures`, `/api/structures/<schema>`, `/api/structures/<schema>/<table>` | The imported structure tables, and a page of one |
 | `GET /api/tables`, `/api/table/<schema>/<table>` | Every table a visitor may page through: the core `edb_*` tables and the `s_*` structures |
 | `POST /api/sql` | `{ "sql": "SELECT ...", "limit": 200 }`: one read-only `SELECT` or `WITH`, at most 2,000 rows |
+| `GET /api/graph/map` | The whole database as file-type families (Textures, Meshes, World, ...): files in each, and the references between each pair, by kind (loads, embeds, container, other). `catalog` is `stock251` or `stock25` |
+| `GET /api/graph/class/<family>?area=` | One family: its 240 most-linked files, the links among them (at most 800), its folders (`area`, such as `base\characters`), and the families it links to and from. An unknown family: 404 with the list |
+| `GET /api/graph/file/<key>` | One file: its name, copies, kind, explanation, and its references both ways with the 12 biggest neighbours each way |
+| `GET /api/graph/<key>?depth=&maxNodes=&maxEdges=` | A file's neighbourhood: up to 3 steps, 600 files and 2,000 references (defaults 1, 300, 900); `truncated` says when a cap was hit |
+| `GET /api/path?from=&to=&hops=` | Up to 5 shortest reference paths, up to 4 steps (default 3): `forward` from `from` to `to`, `reverse` from `to` back to `from` |
+| `GET /api/heatmap` | Every table by schema, with PostgreSQL's row estimate and its size on disk |
 
 A table page takes `eq_<col>=`, `ne_`, `lt_`, `gt_`, `lte_`, `gte_`, `like_<col>=` (every word), `q=` (every word in any text column), `order=<col>&dir=desc` and `cols=a,b`.
 
-Not in DB1: the whole-database graph, `/api/path` and the heatmap (they come with the visualisations, DB5), the explorer's web pages, and the texture preview (it needs the game's files, which the server never has).
+The map and a family's view take several seconds over 10 million references (the map about 10 s on the dev PC), so they are cached for 15 minutes and refreshed in the background, with a time limit of their own (2 minutes); the map for `stock251` is worked out when the API starts. Every graph question goes through the heavy-question gate.
+
+Not here: the texture preview (it needs the game's files, which the server never has).
+
+## The pages
+
+The team member's pages, served beside the API (on the server under `https://edgemods.ai/edgedb/`, behind the same sign-in):
+
+| Address | Page |
+|---|---|
+| `/` | The explorer: overview, files, scenes, world, quests, records, the data library |
+| `/graph` | The database map: families, one family, one file |
+| `/heatmap` | Every table to scale, by rows or by bytes |
+| `/console` | The SQL console and the table browser (the console itself answers admins only) |
+| `/docs.html`, `/docs-*.html` | Their built-in documentation |
+
+They live in `web/`, copied from the original's `pg/` folder by `node tools/sync-web.mjs <their checkout>`, which makes every address relative (so the pages work under `/edgedb/`), moves inline scripts into files, and drops the Google Fonts links. Run it again when their pages change, and read the diff. The API serves only files in `web/` whose names fit `name.html|js|css|png`, with a policy of their own: scripts only from these files, calls only to this API, no framing.
 
 ## Hardened (the differences from the original)
 
@@ -73,7 +95,10 @@ Not in DB1: the whole-database graph, `/api/path` and the heatmap (they come wit
 | Local paths | The loader's file paths in `/api/tables` and `/api/structures` | The file name only |
 | Long values | Whole (a planning document can be megabytes) | Cut at 20,000 characters, and marked |
 | Methods | Any | `GET`, and `POST` for the SQL console only |
-| Headers | None | `no-store`, `nosniff`, no referrer, a `default-src 'none'` CSP |
+| Headers | None | `no-store`, `nosniff`, no referrer, a `default-src 'none'` CSP; the pages a CSP of their own (above) |
+| The pages | Inline scripts, Google Fonts, addresses from the site's top | Scripts in files, no outside calls, relative addresses |
+| `/api/path` | `reverse` listed the forward paths again, backwards | `reverse` is from `to` back to `from`; each path once |
+| `/api/graph/<key>` | A reference met on two steps listed twice | Each reference once |
 
 ## Run it on a PC
 

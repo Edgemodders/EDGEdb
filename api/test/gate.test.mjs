@@ -166,6 +166,24 @@ http {
     assert.equal(new URL(res.headers.get('location'), base).pathname + new URL(res.headers.get('location'), base).search, '/signin?return=/edgedb/');
   });
 
+  test('a signed-in browser gets the pages under /edgedb/, their files beside them, and /edgedb on its own goes there', async () => {
+    const cookie = { cookie: 'edgemods_session=admin-cookie', accept: 'text/html' };
+    for (const path of ['/edgedb/', '/edgedb/graph', '/edgedb/heatmap', '/edgedb/console']) {
+      const r = await get(path, cookie);
+      assert.equal(r.status, 200, path);
+      assert.match(r.headers.get('content-type'), /^text\/html/, path);
+      assert.match(r.headers.get('content-security-policy'), /script-src 'self'/, path);
+      assert.doesNotMatch(r.body, /(?:src|href)="\/(?!\/)/, `${path}: no address from the site's top, which would leave /edgedb/`);
+    }
+    assert.equal(reached.at(-1).url, '/console');
+    const js = await get('/edgedb/graph.js', cookie);
+    assert.equal(js.status, 200);
+    assert.match(js.headers.get('content-type'), /^text\/javascript/);
+    const bare = await fetch(`${base}/edgedb`, { headers: cookie, redirect: 'manual' });
+    assert.equal(bare.status, 301);
+    assert.equal(new URL(bare.headers.get('location'), base).pathname, '/edgedb/');
+  });
+
   test('claimed headers without a sign-in get nothing', async () => {
     const r = await get('/edgedb/api/names', { 'x-edgedb-user': 'google-oauth2|1', 'x-edgedb-admin': '1' });
     assert.equal(r.status, 401);

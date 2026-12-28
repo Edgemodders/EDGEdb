@@ -23,3 +23,23 @@ export function openDb(config: Config): Db {
 export async function rows<T = Record<string, unknown>>(db: Db, sql: string, params: unknown[] = []): Promise<T[]> {
   return (await db.query(sql, params)).rows as T[];
 }
+
+/**
+ * Rows of one long query, with its own time limit in a read-only transaction: only for answers the API works out
+ * ahead and caches (the whole-database graph map takes about 15 s), never for a visitor's own question.
+ */
+export async function longRows<T = Record<string, unknown>>(db: Db, timeoutMs: number, sql: string, params: unknown[] = []): Promise<T[]> {
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN READ ONLY');
+    await client.query(`SET LOCAL statement_timeout = ${Math.max(1000, Math.floor(timeoutMs))}`);
+    const r = await client.query(sql, params);
+    await client.query('COMMIT');
+    return r.rows as T[];
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}

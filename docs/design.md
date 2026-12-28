@@ -95,7 +95,7 @@ Settled while building:
 | Answers | The original's routes and JSON, so its explorer and extension work against it; a failing search section says `unavailable` instead of the database's error |
 | Who is asking | Until DB2, by address; behind the gate, by the person nginx names. Admin rights only from the gate, or on a PC with `EDGEDB_LOCAL_ADMIN` |
 | The SQL console and the deep document search | Admins only by default |
-| Left for later | The graph, `/api/path` and the heatmap (DB5); the explorer's pages (with the extension's views); the texture preview, never on the server |
+| Left for later | The graph, `/api/path` and the heatmap, and the explorer's pages (both built 2026-12-28, "The pages on the site", below); the texture preview, never on the server |
 
 ## DB2 built (2026-12-24)
 
@@ -135,6 +135,19 @@ On 2026-12-26 the team member published their database as releases of their repo
 | Check | Every one of the 347 tables and its row count matches their inventory (`pg/reference-tables.json`): 129,942,874 rows. 25 GB, against 49 GB for the December 24 dump |
 | The API | Every table it reads is there. The same 40 calls: none failed, the same speeds with `search-indexes.sql` (searches 0.1 to 0.3 s); only the table browser's search over all of `edb_edges` stays slow (7.9 s) |
 | For the server | This edition, not the December 24 dump: no personal details, the current layout, half the size. The server can download it from the release itself, so nothing needs uploading |
+
+## The pages on the site (built 2026-12-28)
+
+For the owner's goal of 2026-12-26 (the database, the API and the visualizations on EDGEmods, so CD Projekt RED can see what we do), the team member's own pages are served by the API, at `https://edgemods.ai/edgedb/` behind the sign-in. Their code is MIT (`NOTICE`). The owner's yes for the server, 2026-12-28: "Yes. Let me know when the database and service are ready and I should be able to access it from the website somehow as well."
+
+| Point | Settled |
+|---|---|
+| Which pages | Theirs as they are: the explorer, the graph, the heatmap, the console and their docs, in `web/`, copied by `tools/sync-web.mjs` from their `pg/`. Not rewritten: they show what the team member built, and a copy follows their changes |
+| What the copy changes | Addresses made relative (they work under `/edgedb/`), inline scripts moved into files (so the policy can forbid inline scripts), Google Fonts links dropped (no outside calls; the pages carry their fonts inline) |
+| The graph answers | Ported to `api/src/routes/graph.ts` with the API's rules (read-only, the heavy gate, caps, generic errors). The map and a family take seconds over 10 million references, so they are cached 15 minutes, refreshed in the background, with a 2-minute limit of their own; the map is ready when the API starts. On the dev PC with recovery-v1: the map 9.3 s once, then 3 ms; a family 5.4 s once; a file 15 ms; a neighbourhood 20 to 40 ms; a path 3 to 9 ms; the heatmap 23 ms |
+| Fixed from the original | `/api/path`'s `reverse` paths were the forward ones again, backwards: now from `to` back to `from`, each path once. A neighbourhood listed a reference met on two steps twice: now once |
+| Reaching it | Signed in on edgemods.ai, the account menu's **EDGEdb** link (EDGEmods f15c0f5) opens `/edgedb/`, for admins and anyone in `EDGEMODS_EDGEDB_USERS` |
+| The texture preview | Left out: it needs the game's files, which the server never has |
 
 ## Slices (Proposed)
 

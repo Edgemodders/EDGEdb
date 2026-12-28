@@ -52,12 +52,12 @@ export async function sampleDatabase() {
 }
 
 /** The API on a free port over a sample database; `env` sets EDGEDB_* settings, `clock` the rate limit's time. */
-export async function start(env = {}, { clock } = {}) {
+export async function start(env = {}, { clock, webDir } = {}) {
   const sample = await sampleDatabase();
   const config = loadConfig({ EDGEDB_DATABASE_URL: sample.readerUrl, EDGEDB_PORT: '8801', ...env });
   const db = openDb(config);
   const logs = [];
-  const app = createApp({ config, db, log: (line) => logs.push(line), ...(clock ? { now: () => clock.t } : {}) });
+  const app = createApp({ config, db, log: (line) => logs.push(line), ...(clock ? { now: () => clock.t } : {}), ...(webDir ? { webDir } : {}) });
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}`;
   return {

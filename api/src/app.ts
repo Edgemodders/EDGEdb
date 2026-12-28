@@ -5,19 +5,24 @@ import type { Config } from './config.js';
 import type { Db } from './db.js';
 import { errors, Gate, HttpError, RateLimit, whoIs } from './http.js';
 import { coreRoutes } from './routes/core.js';
+import { graphRoutes } from './routes/graph.js';
 import { searchRoutes } from './routes/search.js';
 import { studyRoutes } from './routes/studies.js';
 import { tableRoutes } from './routes/tables.js';
+import { webDir, webRoutes } from './web.js';
 
 export interface AppDeps {
   config: Config;
   db: Db;
   log?: (line: string) => void;
+  /** The visualizations' folder; web/ beside api/ when left out. */
+  webDir?: string;
   /** For tests: the clock the rate limit reads. */
   now?: () => number;
 }
 
-export function createApp({ config, db, log = console.error, now }: AppDeps): express.Express {
+export function createApp(deps: AppDeps): express.Express {
+  const { config, db, log = console.error, now } = deps;
   const app = express();
   app.disable('x-powered-by');
   app.set('etag', false);
@@ -46,6 +51,10 @@ export function createApp({ config, db, log = console.error, now }: AppDeps): ex
     next(new HttpError(401, 'Sign in to EDGEmods to use EDGEdb.'));
   });
 
+  // The visualizations' pages (src/web.ts), behind the same gate, before the rate limit: a page's own files are not
+  // questions.
+  webRoutes(app, webDir(deps.webDir));
+
   const limit = new RateLimit(config.ratePerMinute, now);
   app.use((req, res, next) => {
     if (req.path === '/health') return next();
@@ -62,6 +71,7 @@ export function createApp({ config, db, log = console.error, now }: AppDeps): ex
   studyRoutes(router, db);
   searchRoutes(router, db, config, heavy, log);
   tableRoutes(router, db, config, heavy);
+  graphRoutes(router, db, heavy, log);
   app.use(router);
 
   app.use((_req, _res, next) => next(new HttpError(404, 'No such route.')));
