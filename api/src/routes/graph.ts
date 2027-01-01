@@ -10,25 +10,32 @@ import type { Db } from '../db.js';
 import { longRows, rows } from '../db.js';
 import { HttpError, num, route, str, type Gate } from '../http.js';
 import { catalogOf, keyParam } from './core.js';
+import { PALETTE } from '../palette.js';
 
 export const GRAPH_CATALOGS = ['stock251', 'stock25'];
 
-// Family order is the display order on the map (large families first, 'other' last).
-export const GRAPH_FAMILIES: { id: string; label: string; color: string; exts: string[] }[] = [
-  { id: 'textures', label: 'Textures', color: '#b18cff', exts: ['xbm', 'dds'] },
-  { id: 'meshes', label: 'Meshes', color: '#19f3ff', exts: ['mesh', 'w2mesh'] },
-  { id: 'world', label: 'World', color: '#ffb347', exts: ['streamingsector', 'streamingsector_inplace', 'streamingblock', 'world', 'cfoliage', 'navmesh', 'gidata', 'cminimap', 'envprobe', 'workspot'] },
-  { id: 'audio', label: 'Audio', color: '#7ee787', exts: ['wem', 'bnk', 'bk2', 'opusinfo'] },
-  { id: 'materials', label: 'Materials', color: '#ff5fd2', exts: ['mt', 'remt', 'mlsetup', 'mltemplate', 'mlmask', 'mi', 'matlib'] },
-  { id: 'entities', label: 'Entities', color: '#ffd335', exts: ['ent'] },
-  { id: 'data', label: 'Data', color: '#7ee7f2', exts: ['json', 'tweakdb', 'bin', 'csv', 'array'] },
-  { id: 'animation', label: 'Animation', color: '#5aa9ff', exts: ['anims', 'animset', 'rig'] },
-  { id: 'effects', label: 'Effects', color: '#ff8a5c', exts: ['effect', 'particle'] },
-  { id: 'scenes', label: 'Scenes', color: '#e879f9', exts: ['scene', 'questphase', 'quest'] },
-  { id: 'appearances', label: 'Appearances', color: '#f472b6', exts: ['app'] },
-  { id: 'ui', label: 'UI', color: '#94a3b8', exts: [] },
-  { id: 'other', label: 'Other', color: '#64748b', exts: [] },
+// Family order is the display order on the map (large families first, 'other' last). Their colours are the active
+// palette's (api/palette.json; the original ones are kept there as "original").
+const FAMILY_LIST: { id: string; label: string; exts: string[] }[] = [
+  { id: 'textures', label: 'Textures', exts: ['xbm', 'dds'] },
+  { id: 'meshes', label: 'Meshes', exts: ['mesh', 'w2mesh'] },
+  { id: 'world', label: 'World', exts: ['streamingsector', 'streamingsector_inplace', 'streamingblock', 'world', 'cfoliage', 'navmesh', 'gidata', 'cminimap', 'envprobe', 'workspot'] },
+  { id: 'audio', label: 'Audio', exts: ['wem', 'bnk', 'bk2', 'opusinfo'] },
+  { id: 'materials', label: 'Materials', exts: ['mt', 'remt', 'mlsetup', 'mltemplate', 'mlmask', 'mi', 'matlib'] },
+  { id: 'entities', label: 'Entities', exts: ['ent'] },
+  { id: 'data', label: 'Data', exts: ['json', 'tweakdb', 'bin', 'csv', 'array'] },
+  { id: 'animation', label: 'Animation', exts: ['anims', 'animset', 'rig'] },
+  { id: 'effects', label: 'Effects', exts: ['effect', 'particle'] },
+  { id: 'scenes', label: 'Scenes', exts: ['scene', 'questphase', 'quest'] },
+  { id: 'appearances', label: 'Appearances', exts: ['app'] },
+  { id: 'ui', label: 'UI', exts: [] },
+  { id: 'other', label: 'Other', exts: [] },
 ];
+export const GRAPH_FAMILIES: { id: string; label: string; color: string; exts: string[] }[] = FAMILY_LIST.map((f) => {
+  const color = PALETTE.families[f.id];
+  if (!color) throw new Error(`palette.json: no colour for the family ${f.id}`);
+  return { ...f, color };
+});
 const FAMILY = new Map(GRAPH_FAMILIES.map((f) => [f.id, f]));
 const EXT_TO_FAMILY = new Map<string, string>();
 for (const f of GRAPH_FAMILIES) for (const e of f.exts) EXT_TO_FAMILY.set(e, f.id);
@@ -184,7 +191,7 @@ export function graphRoutes(r: Router, db: Db, heavy: Gate, log: (line: string) 
     const [map, base] = await Promise.all([getMap(catalog), computeClass(catalog, family, area)]);
     const f = FAMILY.get(family)!;
     const mine = map.edges.filter((e) => e.src === family || e.dst === family);
-    const side = (e: (typeof mine)[number], id: string) => ({ family: id, label: FAMILY.get(id)?.label ?? id, color: FAMILY.get(id)?.color ?? '#64748b', links: e.links, loads: e.loads, embeds: e.embeds, container: e.container, other: e.other });
+    const side = (e: (typeof mine)[number], id: string) => ({ family: id, label: FAMILY.get(id)?.label ?? id, color: FAMILY.get(id)?.color ?? PALETTE.fallback, links: e.links, loads: e.loads, embeds: e.embeds, container: e.container, other: e.other });
     return {
       catalog, family, label: f.label, color: f.color, familyFiles: base.familyFiles, area: base.area || null,
       inScope: base.inScope, shown: base.shown, areas: base.areas, items: base.items, edges: base.edges, edgesTruncated: base.edgesTruncated,

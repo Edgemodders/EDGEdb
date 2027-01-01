@@ -135,7 +135,7 @@ code { font-family: var(--mono); font-size: .8em; color: var(--yellow); backgrou
 .review-row:last-child { border-bottom: 0; }
 .review-row:hover { background: var(--panel-2); }
 .review-swatch { width: 10px; height: 10px; flex: none; }
-.sw-priority { background: var(--red); }
+.sw-priority { background: #ff8a3d; }
 .sw-mixed { background: var(--yellow); }
 .sw-unexplained { background: var(--dim); }
 .sw-explained { background: var(--green); }
@@ -146,13 +146,13 @@ code { font-family: var(--mono); font-size: .8em; color: var(--yellow); backgrou
 .review-pct { font: 400 12px var(--mono); color: var(--dim); width: 44px; text-align: right; }
 .stackbar { display: flex; height: 10px; overflow: hidden; background: var(--line); }
 .stackbar i { display: block; height: 100%; }
-.seg-priority { background: var(--red); }
+.seg-priority { background: #ff8a3d; }
 .seg-mixed { background: var(--yellow); }
 .seg-unexplained { background: var(--dim); }
 .seg-explained { background: var(--green); }
 .sr-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 12px var(--mono); color: var(--dim); }
 .sr-legend i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; }
-.lg-priority { background: var(--red); }
+.lg-priority { background: #ff8a3d; }
 .lg-mixed { background: var(--yellow); }
 .lg-unexplained { background: var(--dim); }
 .lg-explained { background: var(--green); }

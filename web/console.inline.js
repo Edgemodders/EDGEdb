@@ -338,11 +338,11 @@ document.addEventListener('click', (e) => {
 
 /* ================= connections graph ================= */
 const EXT_COLORS = {
-  scene: '#ffd166', anims: '#19f3ff', animgraph: '#7af5ff', workspot: '#5dffa1', ent: '#ff9f6e',
-  entity: '#ff9f6e', w2mesh: '#c792ff', mesh: '#c792ff', w2w: '#8ab4ff', inkwidget: '#ff6882',
-  inkgamesettings: '#ff6882', csv: '#8a93a8', json: '#8a93a8', recorded: '#8a93a8',
+  scene: '#1fd67a', anims: '#3fb6ff', animgraph: '#8fd3ff', workspot: '#5dffa1', ent: '#fcee0a',
+  entity: '#fcee0a', w2mesh: '#19f3ff', mesh: '#19f3ff', w2w: '#9fcfb2', inkwidget: '#c3c9d8',
+  inkgamesettings: '#c3c9d8', csv: '#8a93a8', json: '#8a93a8', recorded: '#8a93a8',
 };
-const PALETTE = ['#ffd166', '#19f3ff', '#5dffa1', '#ff9f6e', '#c792ff', '#8ab4ff', '#ff6882', '#7af5ff'];
+const PALETTE = ['#fcee0a', '#19f3ff', '#5dffa1', '#ff8a3d', '#5a8cff', '#19c9b0', '#ffb340', '#d8d27a'];
 function extColor(ext) {
   if (EXT_COLORS[ext]) return EXT_COLORS[ext];
   let h = 0;

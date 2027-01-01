@@ -48,6 +48,46 @@ const EDGEMODS_BAR = `<link rel="stylesheet" href="/assets/header.css">
   <div class="account"></div>
 </div></header>
 <script src="edgemods-header.js" defer></script>`;
+/**
+ * The graphs' colours (api/palette.json, the owner, 2027-01-01): their files carry the original palette; each original
+ * value, found where it stands (exactly once), becomes the active palette's. With "active": "original" nothing
+ * changes, but every place is still looked for, so a change in their files stops the copy either way.
+ */
+const PALETTE_FILE = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'api', 'palette.json'), 'utf8'));
+const FROM = PALETTE_FILE.palettes.original;
+const TO = PALETTE_FILE.palettes[PALETTE_FILE.active];
+if (!TO) throw new Error(`sync-web: palette.json's active "${PALETTE_FILE.active}" is not a palette`);
+const rgbList = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** [file, pattern with the colour as its second of three parts, the original colour, the active colour, what]. */
+const PALETTE_EDITS = [
+  ...Object.keys(FROM.verbs).map((id) => ['graph.js', new RegExp(`(\\{ id: '${id}', label: '[^']*', color: ')${FROM.verbs[id]}(')`, 'g'), FROM.verbs[id], TO.verbs[id], `link type ${id}`]),
+  ...Object.keys(FROM.clusters).map((id) => ['graph.js', new RegExp(`(\\{ id: '${id}', label: '[^']*', color: ')${FROM.clusters[id]}(')`, 'g'), FROM.clusters[id], TO.clusters[id], `data cluster ${id}`]),
+  ['graph.js', new RegExp(`(const FALLBACK_COLOR = ')${FROM.fallback}(';)`, 'g'), FROM.fallback, TO.fallback, 'fallback'],
+  ['graph.js', new RegExp(`(drawFreeText\\('← LOADED BY'[^\\n]*?')${FROM.loadedBy}('\\);)`, 'g'), FROM.loadedBy, TO.loadedBy, 'loaded by'],
+  ['heatmap.js', new RegExp(`(const STOP0 = \\[)${escRe(rgbList(FROM.heat[0]))}(\\])`, 'g'), rgbList(FROM.heat[0]), rgbList(TO.heat[0]), 'heat low'],
+  ['heatmap.js', new RegExp(`(STOP1 = \\[)${escRe(rgbList(FROM.heat[1]))}(\\])`, 'g'), rgbList(FROM.heat[1]), rgbList(TO.heat[1]), 'heat middle'],
+  ['heatmap.js', new RegExp(`(STOP2 = \\[)${escRe(rgbList(FROM.heat[2]))}(\\])`, 'g'), rgbList(FROM.heat[2]), rgbList(TO.heat[2]), 'heat high'],
+  ['heatmap.js', new RegExp(`(ctx2d\\.strokeStyle = ')${FROM.heatHover}(';)`, 'g'), FROM.heatHover, TO.heatHover, 'heat hover'],
+  ...Object.keys(FROM.heatLegend).map((id) => ['heatmap.html', new RegExp(`(<span>${escRe(id)}</span><i style="background:)${FROM.heatLegend[id]}(")`, 'g'), FROM.heatLegend[id], TO.heatLegend[id], `heatmap legend ${id}`]),
+  // The SQL console's connections graph (in the page; its script is moved out after these edits).
+  ...Object.keys(FROM.consoleExt).map((id) => ['console.html', new RegExp(`(\\b${id}: ')${FROM.consoleExt[id]}(')`, 'g'), FROM.consoleExt[id], TO.consoleExt[id], `console file type ${id}`]),
+  ['console.html', new RegExp(`(const PALETTE = \\[)${escRe(FROM.consoleCycle.map((c) => `'${c}'`).join(', '))}(\\];)`, 'g'), '', TO.consoleCycle.map((c) => `'${c}'`).join(', '), 'console colour cycle'],
+  // The Overview's explanation chart: the original's colours are the site's own variables there.
+  ...[['priority', 'red'], ['mixed', 'yellow'], ['unexplained', 'dim'], ['explained', 'green']].flatMap(([id, v]) => ['sw', 'seg', 'lg'].map((k) =>
+    ['app.css', new RegExp(`(\\.${k}-${id} \\{ background: )var\\(--${v}\\)(; \\})`, 'g'), `var(--${v})`, TO.review[id] === FROM.review[id] ? `var(--${v})` : TO.review[id], `explanation chart ${k}-${id}`])),
+];
+const palette = (file, text) => {
+  for (const [name, re, , to, what] of PALETTE_EDITS) {
+    if (name !== file) continue;
+    const found = text.match(re)?.length ?? 0;
+    if (found !== 1) throw new Error(`sync-web: ${file} has ${found} places for the colour of ${what}; update PALETTE_EDITS`);
+    text = text.replace(re, (_all, a, b) => `${a}${to}${b}`);
+  }
+  return text;
+};
+const paletteFiles = new Set(PALETTE_EDITS.map(([name]) => name));
+
 /** edgemods.ai's own tab icon (packages/server's layout.ts links the same). */
 const EDGEMODS_ICON = '<link rel="icon" type="image/png" href="/assets/icon.png">';
 /** Their second row (Overview, Files, ... Console) is EDGEdb's sub-bar, led by Database as Reviews' is by Reviews. */
@@ -138,6 +178,7 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
       html = html.replace(theirs, mine);
     }
     html = footer(page, html);
+    if (paletteFiles.has(page)) { html = palette(page, html); paletteFiles.delete(page); }
     let n = 0;
     html = html.replace(/<script>([\s\S]*?)<\/script>/g, (_all, code) => {
       const name = `${page.replace(/\.html$/, '')}.inline${n ? `-${n}` : ''}.js`;
@@ -148,8 +189,10 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
     writeFileSync(join(web, page), html);
     notes.push(`${page}${n ? ` (${n} inline script${n > 1 ? 's' : ''} moved out)` : ''}`);
   }
-  for (const f of scripts) writeFileSync(join(web, f), ours(f, relative(readFileSync(join(pg, f), 'utf8'))));
-  for (const f of styles) writeFileSync(join(web, f), ours(f, relative(readFileSync(join(pg, f), 'utf8'))));
+  const colour = (f, text) => { if (!paletteFiles.has(f)) return text; paletteFiles.delete(f); return palette(f, text); };
+  for (const f of scripts) writeFileSync(join(web, f), colour(f, ours(f, relative(readFileSync(join(pg, f), 'utf8')))));
+  for (const f of styles) writeFileSync(join(web, f), colour(f, ours(f, relative(readFileSync(join(pg, f), 'utf8')))));
+  if (paletteFiles.size) throw new Error(`sync-web: no file ${[...paletteFiles].join(', ')} for the palette's colours`);
   const icon = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'assets', 'brand', 'icon.png');
   if (existsSync(icon)) copyFileSync(icon, join(web, 'icon.png'));
   // Ours, linked and loaded by EDGEMODS_BAR: the footer link's look, and the script that fetches EDGEmods' header row.

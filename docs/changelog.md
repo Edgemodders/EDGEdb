@@ -24,6 +24,10 @@ How to keep it (the convention in every Edgemodders repo):
 - The team member's pages on the site, at edgemods.ai/edgedb/: the explorer, the database map (file-type families, one family, one file), the heatmap of every table, the SQL console and their docs. The API answers the graph's questions (`/api/graph/...`, `/api/path`, `/api/heatmap`); the map is ready when the API starts. The explorer's title reads "Explore EDGEDB", in EDGEmods' colours.
 - EDGEdb uses your EDGEmods sign-in: at edgemods.ai/edgedb/ in a browser signed in to EDGEmods, and from VS Code with a short-lived pass the EDGEmods extension lends after asking you once. Open to everyone signed in to EDGEmods since 2027-01-01 (admins only before, while it was put together); the SQL console stays with admins.
 
+### Changed
+
+- The graphs' colours come from edgemods.ai's own palette: greens, cyans, yellows and blues, with the warm and cool colours next to them and softer versions of the core colours, in the database map, the heatmap, the Overview's explanation chart and the console's graph. No more pinks and purples. The original colours are kept in `api/palette.json` to switch back to.
+
 ### Fixed
 
 - The SQL console said "API down: HTTP 404" on edgemods.ai: it asked the site's top for /health instead of EDGEdb's.

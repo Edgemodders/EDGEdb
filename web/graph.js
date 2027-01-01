@@ -22,14 +22,14 @@
   const CATALOGS = ['stock251', 'stock25'];
   const CAT_LABEL = { stock251: 'Stock 2.51', stock25: 'Stock 2.5' };
   const VERBS = [
-    { id: 'all', label: 'All links', color: '#8fa3c0' },
+    { id: 'all', label: 'All links', color: '#a9b2c6' },
     { id: 'loads', label: 'Loads', color: '#19f3ff' },
     { id: 'embeds', label: 'Embeds', color: '#fcee0a' },
-    { id: 'container', label: 'Container', color: '#ff8a5c' },
+    { id: 'container', label: 'Container', color: '#5dffa1' },
     { id: 'other', label: 'Other', color: '#8a93a8' },
   ];
   const VERB_BY_ID = new Map(VERBS.map((v) => [v.id, v]));
-  const FALLBACK_COLOR = '#64748b';
+  const FALLBACK_COLOR = '#5a6275';
   const MONO = '"JetBrains Mono", "Consolas", monospace';
   const BODY = '"Rajdhani", "Segoe UI", sans-serif';
   const DISPLAY = '"Chakra Petch", "Arial Narrow", sans-serif';
@@ -42,20 +42,20 @@
       ['public', 'edb_catalogs'], ['public', 'edb_sources'], ['public', 'edb_names'], ['public', 'edb_providers'],
       ['public', 'edb_inspections'], ['public', 'edb_edges'], ['public', 'edb_meta'] ] },
     { id: 'explanations', label: 'Explanations', color: '#fcee0a', tables: [['public', 'edb_classifications']] },
-    { id: 'scenes', label: 'Scenes', color: '#ff5fd2', tables: [['public', 'edb_scenes'], ['public', 'edb_scene_callers']] },
-    { id: 'quests', label: 'Quests', color: '#ffb347', tables: [
+    { id: 'scenes', label: 'Scenes', color: '#1fd67a', tables: [['public', 'edb_scenes'], ['public', 'edb_scene_callers']] },
+    { id: 'quests', label: 'Quests', color: '#ffb340', tables: [
       ['public', 'edb_quest_resources'], ['public', 'edb_quest_nodes'], ['public', 'edb_quest_facts'],
       ['public', 'edb_quest_sockets'], ['public', 'edb_quest_connections'] ] },
     { id: 'world', label: 'World', color: '#5dffa1', tables: [
       ['public', 'edb_worlds'], ['public', 'edb_world_blocks'], ['public', 'edb_world_sectors'],
       ['public', 'edb_world_sector_descriptors'], ['public', 'edb_world_sector_variants'],
       ['public', 'edb_world_inplace_contents'], ['public', 'edb_world_sector_node_classes'] ] },
-    { id: 'motion', label: 'Motion & deep analysis', color: '#b18cff', tables: [
+    { id: 'motion', label: 'Motion & deep analysis', color: '#3fb6ff', tables: [
       ['public', 'edb_p5_animsets'], ['public', 'edb_p5_pairs'], ['public', 'edb_p5_events'],
       ['public', 'edb_anim_join_edges'], ['public', 'edb_p8_predictions'], ['public', 'edb_deep_result'],
       ['public', 'edb_deep_links'], ['public', 'edb_deep_progress'] ] },
     { id: 'documents', label: 'Documents', color: '#8a93a8', tables: [['public', 'edb_documents'], ['public', 'edb_struct_import']] },
-    { id: 'lookups', label: 'Lookup tables', color: '#7ee7f2', tables: [
+    { id: 'lookups', label: 'Lookup tables', color: '#19c9b0', tables: [
       ['s_p4_records', 'owner'], ['s_p4_dictionary', 'label'], ['s_p4_scripts', 'symbol'],
       ['s_materials', 'material'], ['s_selection_equipment', 'definition'], ['s_repair_record_names', 'applied'] ] },
   ];
@@ -1219,7 +1219,7 @@
       const headerY = scene.colY(0, maxN) - 46;
       const rx = payload.out, ix = payload.in;
       drawFreeText('→ LOADS', scene.X, headerY, 'center', `600 10px ${MONO}`, '#19f3ff');
-      drawFreeText('← LOADED BY', -scene.X, headerY, 'center', `600 10px ${MONO}`, '#ff8a5c');
+      drawFreeText('← LOADED BY', -scene.X, headerY, 'center', `600 10px ${MONO}`, '#ff8a3d');
       if (!outTop.length) drawFreeText('no recorded links out', scene.X, 0, 'center', `500 11px ${MONO}`, '#8a93a8');
       if (!inTop.length) drawFreeText('no recorded links in', -scene.X, 0, 'center', `500 11px ${MONO}`, '#8a93a8');
       // neighbour labels are part of scene.labels

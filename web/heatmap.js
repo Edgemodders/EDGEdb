@@ -76,7 +76,7 @@
 
   /* ---------- heat color ---------- */
 
-  const STOP0 = [26, 39, 51], STOP1 = [17, 149, 168], STOP2 = [255, 211, 53];
+  const STOP0 = [20, 32, 41], STOP1 = [19, 174, 191], STOP2 = [252, 238, 10];
   function heat(t) {
     t = Math.max(0, Math.min(1, t));
     const mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * u));
@@ -172,7 +172,7 @@
       }
     }
     if (hoverRect) {
-      ctx2d.strokeStyle = '#ffd335';
+      ctx2d.strokeStyle = '#fcee0a';
       ctx2d.lineWidth = 2;
       ctx2d.strokeRect(hoverRect.x + 1, hoverRect.y + 1, hoverRect.w - 2, hoverRect.h - 2);
     }

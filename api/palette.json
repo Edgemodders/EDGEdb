@@ -1,0 +1,52 @@
+{
+  "about": "The graphs' colours (the owner, 2027-01-01). 'active' names the palette in use. 'original' is the team member's colours as they were, kept to switch back to; 'edge' stems from edgemods.ai's core palette (yellow #fcee0a, cyan #19f3ff, green #5dffa1, and its greys #e3e6ee, #c3c9d8, #8a93a8): greens, cyans, yellows and blues, warming from yellow to amber and orange and cooling from cyan to teal, sky and blue, and softer (less saturated) versions of the core colours for more in the same feel; no pinks, purples or reds (the owner, 2027-01-01). The API reads the families (api/src/palette.ts); tools/sync-web.mjs writes the rest into web/ in place of the original values, so after changing 'active', build the API and run sync-web again. Every palette names every colour.",
+  "active": "edge",
+  "palettes": {
+    "original": {
+      "families": {
+        "textures": "#b18cff", "meshes": "#19f3ff", "world": "#ffb347", "audio": "#7ee787", "materials": "#ff5fd2",
+        "entities": "#ffd335", "data": "#7ee7f2", "animation": "#5aa9ff", "effects": "#ff8a5c", "scenes": "#e879f9",
+        "appearances": "#f472b6", "ui": "#94a3b8", "other": "#64748b"
+      },
+      "verbs": { "all": "#8fa3c0", "loads": "#19f3ff", "embeds": "#fcee0a", "container": "#ff8a5c", "other": "#8a93a8" },
+      "clusters": {
+        "files": "#19f3ff", "explanations": "#fcee0a", "scenes": "#ff5fd2", "quests": "#ffb347", "world": "#5dffa1",
+        "motion": "#b18cff", "documents": "#8a93a8", "lookups": "#7ee7f2"
+      },
+      "fallback": "#64748b",
+      "loadedBy": "#ff8a5c",
+      "heat": ["#1a2733", "#1195a8", "#ffd335"],
+      "heatHover": "#ffd335",
+      "heatLegend": { "mesh": "#19f3ff", "appearance": "#ff5fd2", "entity/app": "#ffb347", "data": "#ffd335", "other": "#5a6b7a" },
+      "review": { "priority": "#ff2a52", "mixed": "#fcee0a", "unexplained": "#8a93a8", "explained": "#5dffa1" },
+      "consoleExt": {
+        "scene": "#ffd166", "anims": "#19f3ff", "animgraph": "#7af5ff", "workspot": "#5dffa1", "ent": "#ff9f6e", "entity": "#ff9f6e",
+        "w2mesh": "#c792ff", "mesh": "#c792ff", "w2w": "#8ab4ff", "inkwidget": "#ff6882", "inkgamesettings": "#ff6882"
+      },
+      "consoleCycle": ["#ffd166", "#19f3ff", "#5dffa1", "#ff9f6e", "#c792ff", "#8ab4ff", "#ff6882", "#7af5ff"]
+    },
+    "edge": {
+      "families": {
+        "textures": "#5a8cff", "meshes": "#19f3ff", "world": "#5dffa1", "audio": "#9fcfb2", "materials": "#19c9b0",
+        "entities": "#fcee0a", "data": "#d8d27a", "animation": "#3fb6ff", "effects": "#ff8a3d", "scenes": "#1fd67a",
+        "appearances": "#ffb340", "ui": "#c3c9d8", "other": "#8a93a8"
+      },
+      "verbs": { "all": "#a9b2c6", "loads": "#19f3ff", "embeds": "#fcee0a", "container": "#5dffa1", "other": "#8a93a8" },
+      "clusters": {
+        "files": "#19f3ff", "explanations": "#fcee0a", "scenes": "#1fd67a", "quests": "#ffb340", "world": "#5dffa1",
+        "motion": "#3fb6ff", "documents": "#8a93a8", "lookups": "#19c9b0"
+      },
+      "fallback": "#5a6275",
+      "loadedBy": "#ff8a3d",
+      "heat": ["#142029", "#13aebf", "#fcee0a"],
+      "heatHover": "#fcee0a",
+      "heatLegend": { "mesh": "#19f3ff", "appearance": "#ffb340", "entity/app": "#fcee0a", "data": "#d8d27a", "other": "#5a6275" },
+      "review": { "priority": "#ff8a3d", "mixed": "#fcee0a", "unexplained": "#8a93a8", "explained": "#5dffa1" },
+      "consoleExt": {
+        "scene": "#1fd67a", "anims": "#3fb6ff", "animgraph": "#8fd3ff", "workspot": "#5dffa1", "ent": "#fcee0a", "entity": "#fcee0a",
+        "w2mesh": "#19f3ff", "mesh": "#19f3ff", "w2w": "#9fcfb2", "inkwidget": "#c3c9d8", "inkgamesettings": "#c3c9d8"
+      },
+      "consoleCycle": ["#fcee0a", "#19f3ff", "#5dffa1", "#ff8a3d", "#5a8cff", "#19c9b0", "#ffb340", "#d8d27a"]
+    }
+  }
+}
