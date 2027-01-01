@@ -10,7 +10,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 |---|---|---|
 | [1. The extension against a PC's own API](#1-the-extension-against-a-pcs-own-api) | DB4 | Passed (EDGEweb's run, 2026-12-31 on the PC's clock) |
 | [2. The extension signed in on edgemods.ai](#2-the-extension-signed-in-on-edgemodsai) | DB4 | Not run |
-| [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Partly run (EDGEweb's run, 2027-01-01): steps 4, 5 and 9 to run again after their change |
+| [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Passed (EDGEweb's runs, 2027-01-01; steps 4, 5 and 9 again on 798095c) |
 | [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Passed (EDGEweb's run, 2027-01-01) |
 | [5. An assistant asks EDGEdb](#5-an-assistant-asks-edgedb) | DB5 | Partly run (EDGEweb's run, 2027-01-01): an assistant's own use of steps 4 to 6, and step 7's sign-in, are left |
 
@@ -69,7 +69,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 
 **Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines (each opening is logged).
 
-**Run:** EDGEweb's script on 2027-01-01, in a scratch profile in the HUD theme against the API on 127.0.0.1:8814; steps 1 to 9 on d0ada39, step 10 on 9dd9a07. Steps 1 to 4, 6, 7, 8 and 10 as expected. Step 5 went otherwise: with the 3D view open, REDcode (CR2W editor) only brought the same tab forward, so the two choices looked the same; the CR2W choice is left out beside REDcode's own views since, and step 5 now presses Tree (step 4 changed with it). Step 9 went otherwise: the record came through a list of one, "Open Record" (the first time after more than 5 seconds); it opens at once since. Step 10's words gained "and EDGEmat". The run also found the same path listed two or three times in a search, the extra rows embedded copies whose pages said the file was not in the game; the search folds them into one row, the file's own key first, since. Steps 4, 5 and 9 to run again.
+**Run:** EDGEweb's script on 2027-01-01, in a scratch profile in the HUD theme against the API on 127.0.0.1:8814; steps 1 to 9 on d0ada39, step 10 on 9dd9a07. Steps 1 to 4, 6, 7, 8 and 10 as expected. Step 5 went otherwise: with the 3D view open, REDcode (CR2W editor) only brought the same tab forward, so the two choices looked the same; the CR2W choice is left out beside REDcode's own views since, and step 5 now presses Tree (step 4 changed with it). Step 9 went otherwise: the record came through a list of one, "Open Record" (the first time after more than 5 seconds); it opens at once since. Step 10's words gained "and EDGEmat". The run also found the same path listed two or three times in a search, the extra rows embedded copies whose pages said the file was not in the game; the search folds them into one row, the file's own key first, since. Steps 4, 5 and 9 ran again on 798095c the same day, as expected: the mesh's list starts with REDcode (3D view), Tree shows the read-only tree, the record opens on REDcode's page (a few seconds of Loading... the first time); a search for `prx8` gave 15 rows, no path twice. Test 3 passed.
 
 ## 4. The website's pages in a tab
 
