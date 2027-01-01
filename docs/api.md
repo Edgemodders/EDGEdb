@@ -32,7 +32,7 @@ On the server, EDGEdb answers at `https://edgemods.ai/edgedb/` (so `/edgedb/api/
 | Answer | Means |
 |---|---|
 | 401 `{ "error": …, "signIn": "/signin?return=/edgedb/" }` | Not signed in, or the pass ended |
-| 403 `{ "error": … }` | Signed in, but EDGEdb is not open to this account (admins only while the site is private) |
+| 403 `{ "error": … }` | Signed in, but EDGEdb is not open to this account (EDGEmods' `EDGEMODS_EDGEDB_ACCESS`; on edgemods.ai open to everyone signed in since 2027-01-01, so only a blocked account sees it) |
 
 ## Routes
 

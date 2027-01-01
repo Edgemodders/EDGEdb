@@ -2,7 +2,7 @@
 
 Look up Cyberpunk 2077's shipped game files without leaving VS Code. Search files, TweakDB records and labels, scenes, quest phases, world sectors and materials, then open any file to see what it is, what it uses and what uses it, in plain words.
 
-> **Preview.** EDGEdb is open to a few EDGEmods accounts while it is built and tested.
+> **Preview.** EDGEdb is open to anyone with an EDGEmods account while it is built and tested.
 
 ## What it does
 

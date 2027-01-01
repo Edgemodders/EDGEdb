@@ -33,7 +33,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 
 ## 2. The extension signed in on edgemods.ai
 
-**Shows:** the sign-in through EDGEmods and the live database. **The owner's** (their account, and EDGEdb is open to admins and its allow list only). **Time:** about 5 minutes.
+**Shows:** the sign-in through EDGEmods and the live database. **The owner's** (their real account on edgemods.ai, where EDGEdb is open to everyone signed in since 2027-01-01). **Time:** about 5 minutes.
 
 **Needs:** the EDGEmods extension (0.1.1 or newer from main) signed in to https://edgemods.ai, and the EDGEdb extension's build, in the same VS Code; `edgedb.url` empty.
 

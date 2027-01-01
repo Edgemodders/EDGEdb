@@ -137,10 +137,10 @@ The owner: "Please continue with GD3". EDGEdb lives at `https://edgemods.ai/edge
 |---|---|
 | nginx | `deploy/nginx/edgedb.locations.conf`, included in edgemods.ai's server block: `auth_request` to EDGEmods' `GET /api/v1/edgedb/check`, then `/edgedb/…` to `127.0.0.1:8801/…` with nginx's own `X-EDGEdb-User` and `X-EDGEdb-Admin` (a client's copies are replaced), without the cookie or the pass. 401 and 403 answer in JSON, the 401 with where to sign in. The check location is internal |
 | The API | With `EDGEDB_TRUST_GATE=1` it refuses any request without a valid user header (401), so reaching port 8801 some other way gets nothing; `/health` stays open for the server's own checks |
-| Who | EDGEmods decides (`EDGEMODS_EDGEDB_ACCESS`): admins only while the site is private, then everyone signed in |
+| Who | EDGEmods decides (`EDGEMODS_EDGEDB_ACCESS`): admins only while the site was put together, then everyone signed in (the owner, 2027-01-01: "It can be visible to any logged in user now"; live that day). The SQL console and the deep document search stay with admins |
 | VS Code | The EDGEdb extension (DB4) asks `vscode.authentication.getSession('edgemods', ['edgedb'])`; VS Code asks the player once; the EDGEmods extension answers with a 15-minute EDGEdb-only pass as the session's `accessToken`, sent as `Authorization: Bearer edb_…`. Ask VS Code again before each call, or when a call answers 401: the pass is kept and replaced 5 minutes before it ends |
 | Tests | `api/test/gate.test.mjs` runs the snippet in a real nginx (Docker, `nginx:stable-alpine`) in front of the real API, with a stand-in for EDGEmods' check: 8 tests (nobody, a pass, a cookie, the SQL console for an admin and not a player claiming to be one, claimed headers alone, a refusal, the check from outside). Plus the API's own gate test. On 2026-12-24 a scripted run also put EDGEmods' real code (with a stand-in Auth0) behind the same nginx: a real pass worked, a player, an expired pass and EDGEmods' own token were refused |
-| Not yet | VS Code's prompt is tried with the EDGEdb extension (DB4). On the server it waits for DB3 and the owner's yes |
+| Not yet | VS Code's prompt is tried with the EDGEdb extension (DB4's hand test 2). On the server since DB3 (2027-01-01), open to everyone signed in the same day |
 
 ## DB1 on the real database (2026-12-26)
 

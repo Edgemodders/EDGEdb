@@ -119,7 +119,9 @@ The same shape as EDGEmods': a release folder per commit, root-owned, and a `cur
 ```bash
 COMMIT=$(git -C /opt/edgedb/src rev-parse --short HEAD)
 sudo git -C /opt/edgedb/src worktree add --detach /opt/edgedb/releases/$COMMIT HEAD   # or a fresh clone of the same commit
-cd /opt/edgedb/releases/$COMMIT && sudo npm ci --ignore-scripts --no-audit --no-fund && sudo npm run build -w api
+cd /opt/edgedb/releases/$COMMIT && sudo npm ci -w api --ignore-scripts --no-audit --no-fund && sudo npm run build -w api
+# -w api: the API's packages only, not the VS Code extension's (since DB4 the repository has both; a plain npm ci
+# also works, about 137 MB bigger). -w api on the server is untried as of 2027-01-01.
 sudo ln -sfn /opt/edgedb/releases/$COMMIT /opt/edgedb/current
 ```
 
