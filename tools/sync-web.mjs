@@ -48,6 +48,8 @@ const EDGEMODS_BAR = `<link rel="stylesheet" href="/assets/header.css">
   <div class="account"></div>
 </div></header>
 <script src="edgemods-header.js" defer></script>`;
+/** edgemods.ai's own tab icon (packages/server's layout.ts links the same). */
+const EDGEMODS_ICON = '<link rel="icon" type="image/png" href="/assets/icon.png">';
 /** Their second row (Overview, Files, ... Console) is EDGEdb's sub-bar, led by Database as Reviews' is by Reviews. */
 const THEIR_SUBBAR = '<div class="bar bar2"><div class="wrap">';
 const OUR_SUBBAR = '<div class="bar bar2 edgemods-subbar"><div class="wrap">\n  <a class="mark" href="./"><b>Database</b></a>';
@@ -123,6 +125,10 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
   for (const page of pages) {
     let html = relative(readFileSync(join(pg, page), 'utf8'));
     html = html.replace(/<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '');
+    // The tab's icon is edgemods.ai's, as on its other pages (the owner, 2027-01-01), on every page (the console had none).
+    html = html.replace(/<link rel="icon"[^>]*>\s*/g, '');
+    if (html.split('</head>').length !== 2) throw new Error(`sync-web: ${page} has no single </head> for the icon`);
+    html = html.replace('</head>', `${EDGEMODS_ICON}\n</head>`);
     html = header(page, html);
     html = subbar(page, html);
     for (const [name, theirs, mine, why] of PAGE_OURS) {

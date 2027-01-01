@@ -118,7 +118,10 @@ describe('the pages', { skip }, () => {
       assert.match(html, /<div class="bar bar2 edgemods-subbar"><div class="wrap">\s*<a class="mark" href="\.\/"><b>Database<\/b><\/a>/, `${path}: the sub-bar is led by Database`);
       if (html.includes('EDGEMODDERS.AI')) assert.match(html, /<a class="edgemodders-link" href="https:\/\/edgemodders\.ai">EDGEMODDERS\.AI<\/a>/, `${path}: the footer links edgemodders.ai`);
       assert.doesNotMatch(html, /EDGEMODDERS<\/b> \/ CYBERPUNK 2077/, `${path}: no EDGEmodders header row left`);
-      assert.doesNotMatch(html.replace(bar, ''), /(?:src|href)="\/(?!\/)/, `${path}: addresses are relative, so the pages work under /edgedb/`);
+      const icon = '<link rel="icon" type="image/png" href="/assets/icon.png">';
+      assert.equal(html.split(icon).length, 2, `${path}: edgemods.ai's tab icon, once (the owner, 2027-01-01)`);
+      assert.doesNotMatch(html, /<link rel="icon"(?![^>]*\/assets\/icon\.png)/, `${path}: no other tab icon`);
+      assert.doesNotMatch(html.replace(bar, '').replace(icon, ''), /(?:src|href)="\/(?!\/)/, `${path}: addresses are relative, so the pages work under /edgedb/`);
     }
   });
 

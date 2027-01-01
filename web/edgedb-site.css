@@ -1,6 +1,14 @@
 /* Ours, on the EDGEdb pages (tools/sync-web.mjs copies it into web/ and links it). The header row and the sub-bar's
    look come from EDGEmods' own /assets/header.css; this holds only what is EDGEdb's. */
 
+/* Scrollbars are thin yellow lines, as on EDGEmods' other pages (its site.css, the same rules): the page's and any box
+   that scrolls (the owner, 2027-01-01). Chrome, Edge and Safari take the ::-webkit-scrollbar rules (and would ignore
+   them if scrollbar-color were set), so the standard properties are only for browsers without them, such as Firefox. */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--yellow, #fcee0a); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--yellow, #fcee0a) transparent; } }
+
 /* The console's body has no side padding; EDGEmods' header row reaches 16px past a padded one's edges. */
 body.edgedb-flush .edgemods-header { margin-inline: 0; }
 
