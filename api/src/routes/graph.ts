@@ -220,8 +220,25 @@ export function graphRoutes(r: Router, db: Db, heavy: Gate, log: (line: string) 
     return c;
   };
 
-  // The map for the default catalog, worked out when the API starts, so the first visitor does not wait.
-  getMap('stock251').catch((err) => log(`graph map at start: ${err instanceof Error ? err.message.split('\n')[0] : err}`));
+  // The map for the default catalog, then each family's view, worked out one after another when the API starts, so no
+  // visitor waits: on the server (2 vCPU) the cold map took 26.5 s, close to nginx's limit (the server session,
+  // 2027-01-01). Once cached, an answer is served at once and refreshed in the background when stale.
+  const reason = (err: unknown) => (err instanceof Error ? err.message.split('\n')[0] : String(err));
+  void (async () => {
+    try {
+      await getMap('stock251');
+    } catch (err) {
+      log(`graph map at start: ${reason(err)}`);
+      return;
+    }
+    for (const f of GRAPH_FAMILIES) {
+      try {
+        await getClass('stock251', f.id, '');
+      } catch (err) {
+        log(`graph ${f.id} at start: ${reason(err)}`);
+      }
+    }
+  })();
 
   r.get('/api/graph/map', route(async (req, res) => {
     res.json(await heavy.run(() => getMap(graphCatalog(req.query))));

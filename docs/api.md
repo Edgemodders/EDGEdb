@@ -63,7 +63,7 @@ On the server, EDGEdb answers at `https://edgemods.ai/edgedb/` (so `/edgedb/api/
 
 A table page takes `eq_<col>=`, `ne_`, `lt_`, `gt_`, `lte_`, `gte_`, `like_<col>=` (every word), `q=` (every word in any text column), `order=<col>&dir=desc` and `cols=a,b`.
 
-The map and a family's view take several seconds over 10 million references (the map about 10 s on the dev PC), so they are cached for 15 minutes and refreshed in the background, with a time limit of their own (2 minutes); the map for `stock251` is worked out when the API starts. Every graph question goes through the heavy-question gate.
+The map and a family's view take several seconds over 10 million references (the map about 10 s on the dev PC), so they are cached, answered at once once cached, and refreshed in the background when older than 15 minutes, with a time limit of their own (2 minutes). When the API starts it works out the map for `stock251` and then each family's view, one after another (about a minute and a half on the dev PC; the cold map alone took 26.5 s on the server), so no visitor waits after that. nginx waits up to 130 s for an answer, longer than any of the API's own limits. Every graph question goes through the heavy-question gate.
 
 Not here: the texture preview (it needs the game's files, which the server never has).
 
