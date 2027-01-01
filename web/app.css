@@ -366,7 +366,7 @@ td.current { color: var(--yellow); }
 .tp-meta, .tp-hint, .tp-note { color: var(--dim); font: 400 13px var(--mono); }
 .tp-error { color: var(--red); font: 400 13px var(--mono); }
 .tp-loading { color: var(--dim); font: 400 13px var(--mono); }
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-block: 16px; }
 .stat { background: var(--panel-2); border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .stat .v { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--fg); }
 .stat .v.small { font-size: 16px; }

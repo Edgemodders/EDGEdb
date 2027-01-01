@@ -34,6 +34,7 @@ How to keep it (the convention in every Edgemodders repo):
 - On a phone, the heatmap's panel no longer covers the header.
 - A file's Local connections graph centres the file's name in its box; it started at the middle.
 - EDGEdb's pages have edgemods.ai's tab icon and its thin yellow scrollbars, as on its other pages.
+- On the detail pages (file, scene, world sector, quest phase, record), the row of numbers no longer touches the panels under it, nor the file page's header above it.
 
 ### Other
 

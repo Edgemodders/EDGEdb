@@ -27,6 +27,10 @@ const OURS = [
     '.g-center-label { font: 600 12px var(--mono); fill: var(--yellow); }',
     '.g-center-label { font: 600 12px var(--mono); fill: var(--yellow); text-anchor: middle; }',
     'a file\'s Local connections graph: the centre label centred in its box, not starting at the middle (the owner, 2027-01-01)'],
+  ['app.css',
+    '.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }',
+    '.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-block: 16px; }',
+    'the detail pages\' stat cards touched the panels under them (and the file page\'s header above): 16px each side, the panels\' own gap (the owner, 2027-01-01)'],
 ];
 
 /**
