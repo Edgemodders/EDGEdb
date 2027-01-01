@@ -50,13 +50,16 @@ export function searchRoutes(r: Router, db: Db, config: Config, heavy: Gate, log
 
     await heavy.run(async () => {
       const jobs: Promise<void>[] = [];
-      // Files and names.
+      // Files and names: one row per name. A file embedded in others has keys of its own (embedded:<sid>:<ordinal>:<pos>)
+      // beside its depot key; they folded into the one row, the depot key first (EDGEweb's run of test 3, 2027-01-01:
+      // a search listed the same path two or three times, and the extra rows' pages said the file was not in the game).
       {
         const p: unknown[] = [catalog];
         const cond = everyWord('name', words, p);
         p.push(phrase);
         jobs.push(section(sections, 'names', `SELECT k, name FROM (
-            SELECT DISTINCT k, name, ${rank('name', p.length)} AS rnk FROM edb_names WHERE catalog = $1 AND ${cond}
+            SELECT DISTINCT ON (name) k, name, ${rank('name', p.length)} AS rnk FROM edb_names WHERE catalog = $1 AND ${cond}
+            ORDER BY name, (k LIKE 'embedded:%'), k
           ) s ORDER BY rnk, name LIMIT ${take}`, p));
       }
       // TweakDB records: each cached edition, plus repaired and synthesized names; one row per id.

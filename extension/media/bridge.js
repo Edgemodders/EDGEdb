@@ -14,6 +14,10 @@
   // The hash to open at (a file's page: #/file/depot:...), on the document's own address, not the base's.
   const hash = document.querySelector('meta[name="edgedb-hash"]')?.content;
   if (hash) history.replaceState(null, '', location.href.split('#')[0] + hash);
+  // A new page in the tab starts at its top: VS Code carries the last page's scroll over to the new content (EDGEweb's
+  // run of test 4, 2027-01-01: Open the Docs from an explorer scrolled to 900 opened the docs at 900).
+  const top = () => { if (!location.hash || location.hash === '#' || location.hash.startsWith('#/')) window.scrollTo(0, 0); };
+  window.addEventListener('load', () => { top(); requestAnimationFrame(top); setTimeout(top, 60); }, { once: true });
 
   /** An address under web/, as the page's links name it: 'graph', '', 'api/key/...?catalog=...'; null outside. */
   const relOf = (url) => (url.href.startsWith(webBase) ? url.href.slice(webBase.length) : null);

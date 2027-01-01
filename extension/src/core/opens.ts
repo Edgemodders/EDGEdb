@@ -109,6 +109,21 @@ export interface Openers {
  * The tools for a game path, in order: those that prefer its type (declared before the table), then the others that
  * open it, then REDcode's CR2W editor. A tool that declares replaces its table rows.
  */
+/** REDcode's openers that are views of the CR2W editor's tab. */
+const SAME_TAB = new Set(['redcode.mesh', 'redcode.anims', 'redcode.sector']);
+
+/**
+ * Whether a tool other than REDcode claims TweakDB records (REDcode's `edgemodders.opens` entries with `tweakdb`).
+ * Without one, a record opens straight on REDcode's page; with one, REDcode's Open In... lists them.
+ */
+export function claimsRecords(extensions: readonly ExtensionInfo[]): boolean {
+  return extensions.some((ext) => {
+    if (ext.id.toLowerCase() === REDCODE) return false;
+    const opens = (ext.packageJSON as { edgemodders?: { opens?: unknown } } | undefined)?.edgemodders?.opens;
+    return Array.isArray(opens) && opens.some((o) => o && typeof o === 'object' && 'tweakdb' in o && typeof (o as { command?: unknown }).command === 'string');
+  });
+}
+
 export function openersFor(path: string, installed: readonly ExtensionInfo[], skip?: (message: string) => void): Openers {
   const ext = extOf(path);
   const ids = new Set(installed.map((e) => e.id.toLowerCase()));
@@ -121,7 +136,11 @@ export function openersFor(path: string, installed: readonly ExtensionInfo[], sk
     ...all.filter((o) => o.exts.length && fits(o) && !o.prefer.includes(ext)),
     ...all.filter((o) => !o.exts.length),
   ];
-  const available = ranked.filter((o) => ids.has(o.extension.toLowerCase()));
+  // REDcode's 3D, animation and sector views are the CR2W editor's own tab, with the tree one click away (its Tree
+  // button), so "CR2W editor" beside them opens the same tab and looks like the same choice (EDGEweb's run of test 3,
+  // step 5, 2027-01-01): it is left out for those files.
+  const ownTab = ranked.some((o) => SAME_TAB.has(o.id) && ids.has(o.extension.toLowerCase()));
+  const available = ranked.filter((o) => ids.has(o.extension.toLowerCase()) && !(ownTab && o.id === 'redcode.cr2w'));
   const seen = new Set<string>();
   const missing = ranked.filter((o) => {
     if (ids.has(o.extension.toLowerCase()) || o.extension === REDCODE || seen.has(o.extension)) return false;

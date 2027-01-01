@@ -10,9 +10,9 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 |---|---|---|
 | [1. The extension against a PC's own API](#1-the-extension-against-a-pcs-own-api) | DB4 | Passed (EDGEweb's run, 2026-12-31 on the PC's clock) |
 | [2. The extension signed in on edgemods.ai](#2-the-extension-signed-in-on-edgemodsai) | DB4 | Not run |
-| [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Not run |
-| [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Not run |
-| [5. An assistant asks EDGEdb](#5-an-assistant-asks-edgedb) | DB5 | Not run |
+| [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Partly run (EDGEweb's run, 2027-01-01): steps 4, 5 and 9 to run again after their change |
+| [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Passed (EDGEweb's run, 2027-01-01) |
+| [5. An assistant asks EDGEdb](#5-an-assistant-asks-edgedb) | DB5 | Partly run (EDGEweb's run, 2027-01-01): an assistant's own use of steps 4 to 6, and step 7's sign-in, are left |
 
 ## 1. The extension against a PC's own API
 
@@ -59,15 +59,17 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 1. **Search...** for `prx8`, then right-click the row `prx8.mesh`. **Expect:** a menu with **Open in Its Tool** and **Open In...** only (no Cut, Copy or Paste).
 2. **Open in Its Tool**. **Expect:** REDcode's 3D view of `prx8.mesh` opens in a tab.
 3. Click the row. **Expect:** the file's tab, with its game path in cyan under the name, then **Open in REDcode (3D view)** and **Open In...**.
-4. **Open In...**. **Expect:** a list, in this order: REDcode (3D view), EDGEmat, REDcode (CR2W editor), then **Get EDGEfab...** with "EDGEfab opens 3D models as props".
-5. Pick **Open in REDcode (CR2W editor)**. **Expect:** the file in REDcode's CR2W editor, read-only.
+4. **Open In...**. **Expect:** a list, in this order: REDcode (3D view), EDGEmat, then **Get EDGEfab...** with "EDGEfab opens 3D models as props". No REDcode (CR2W editor): REDcode's 3D view is that editor's tab, with the tree behind its **Tree** button.
+5. In REDcode's 3D view, press **Tree**. **Expect:** the file's tree, read-only.
 6. Click the game path under the name. **Expect:** REDcode's 3D view again (the tab already open comes to the front).
 7. In the tab's **Uses**, right-click a `.mi` or `.mt` file, then **Open in Its Tool**. **Expect:** REDcode's CR2W editor on that file.
 8. **Search...** for `judy_q` (a plain `judy` finds no sounds among its first files), right-click a `.wem` row, then **Open in Its Tool**. **Expect:** EDGEwave opens the sound.
-9. **Search...** for `Preset_Katana`, click the row under **TweakDB records**. **Expect:** REDcode opens the record, or its **Open In...** when a tool claims it.
-10. Disable REDcode, reload the window, and open `prx8.mesh`'s tab. **Expect:** "Opening game files needs REDcode, which reads your game's files." with **Get REDcode**, which opens REDcode's page in the Extensions view.
+9. **Search...** for `Preset_Katana`, click the row under **TweakDB records**. **Expect:** REDcode's record page at once, with no list first (REDcode's **Open In...** comes only when another installed tool, such as EDGEhack, claims records).
+10. Disable REDcode and EDGEmat, reload the window, and open `prx8.mesh`'s tab. **Expect:** "Opening game files needs REDcode, which reads your game's files." with **Get REDcode**, which opens REDcode's page in the Extensions view. (With EDGEmat on, the tab offers Open in EDGEmat instead.)
 
 **Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines (each opening is logged).
+
+**Run:** EDGEweb's script on 2027-01-01, in a scratch profile in the HUD theme against the API on 127.0.0.1:8814; steps 1 to 9 on d0ada39, step 10 on 9dd9a07. Steps 1 to 4, 6, 7, 8 and 10 as expected. Step 5 went otherwise: with the 3D view open, REDcode (CR2W editor) only brought the same tab forward, so the two choices looked the same; the CR2W choice is left out beside REDcode's own views since, and step 5 now presses Tree (step 4 changed with it). Step 9 went otherwise: the record came through a list of one, "Open Record" (the first time after more than 5 seconds); it opens at once since. Step 10's words gained "and EDGEmat". The run also found the same path listed two or three times in a search, the extra rows embedded copies whose pages said the file was not in the game; the search folds them into one row, the file's own key first, since. Steps 4, 5 and 9 to run again.
 
 ## 4. The website's pages in a tab
 
@@ -80,13 +82,15 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 3. In **Known names**, right-click a path. **Expect:** **Open in Its Tool** and **Open In...**.
 4. Click **Files** in the Database bar, search `judy` in the page's own search box. **Expect:** the results in the same tab; the tab stays the Explorer.
 5. Click **Graph** in the Database bar. **Expect:** the same tab, now **EDGEdb Map**, drawing the file-type families.
-6. Click a family, then **Open in Explorer** on a file in its panel. **Expect:** the Explorer at that file's page, in the same tab.
-7. In a file's page, click **Key JSON**. **Expect:** the answer as JSON in an editor beside the tab.
+6. Click a family, then **Explorer ↗** on a file in its panel. **Expect:** the Explorer at that file's page, in the same tab.
+7. In a file's page, click **Key JSON**. **Expect:** the answer as JSON in a read-only editor beside the tab; closing it asks nothing.
 8. From the view's **...** menu, **Open the Heatmap**, then click a table. **Expect:** the heatmap in the tab, then that table's page in the Explorer.
-9. **Open the Docs**, type a word in its search and press Enter. **Expect:** the Explorer's search with that word, in the tab.
+9. **Open the Docs**, type a word in its search and press Enter. **Expect:** the docs at their top, then the Explorer's search with that word, in the tab.
 10. Click the footer's **EDGEMODDERS.AI**. **Expect:** VS Code asks to open https://edgemodders.ai in the browser.
 
 **Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines.
+
+**Run:** passed by EDGEweb's script on 2027-01-01 on d0ada39, all ten steps, in test 3's profile. Three small points it saw, changed since: the map's button reads **Explorer ↗** (the team member's page), not "Open in Explorer", so step 6 says so; a page opened in the tab kept the last page's scroll (the docs opened at 900), and now starts at its top; Key JSON opened as an unsaved Untitled file, and now opens read-only.
 
 ## 5. An assistant asks EDGEdb
 
@@ -103,3 +107,5 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 7. Clear `edgedb.url`, sign out of EDGEmods in VS Code, then ask step 4 again. **Expect:** through the broker now: VS Code asks for the EDGEmods sign-in once (or the assistant says to sign in to EDGEmods in VS Code). Close VS Code, ask again. **Expect:** "Open VS Code with the EDGEdb extension: the assistant asks EDGEdb through it, with your EDGEmods sign-in."
 
 **Report:** the step that went otherwise, the assistant's answer as it came, and the **EDGEdb** output channel's lines.
+
+**Run:** partly, by EDGEweb's script on 2027-01-01 on 9dd9a07, with `EDGEDB_BROKER_DIR` at a scratch folder. Steps 1 to 3 as expected. Steps 4 to 6 asked of `dist/mcp.js` directly over stdio, with no assistant: `edgedb_file` named both textures and `metal_base_proxy.mt`, `edgedb_paths` gave one step, `edgedb_open` opened the mesh in REDcode's 3D view with both log lines; without `--url` the same through the broker. Before the search fix, `edgedb_paths` to the texture by its name answered "Several files are named..." with one path many times (the embedded copies, folded since). Step 7's last part as expected (with a sentence in front about a broker file left by a VS Code ended hard). Left: an assistant's own use of steps 4 to 6 (a Claude Code chat on the owner's sign-in) and step 7's sign-in, the owner's.

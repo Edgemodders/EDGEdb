@@ -15,7 +15,16 @@ export class WebPanels {
   private panel?: vscode.WebviewPanel;
   private page = 'explorer';
 
-  constructor(private readonly context: vscode.ExtensionContext) {}
+  /** Raw JSON answers shown read-only (edgedb-json:), so closing one asks nothing about saving. */
+  private readonly json = new Map<string, string>();
+  private jsonCount = 0;
+
+  constructor(private readonly context: vscode.ExtensionContext) {
+    const json = this.json;
+    context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider('edgedb-json', {
+      provideTextDocumentContent: (uri) => json.get(uri.toString()) ?? '',
+    }));
+  }
 
   /** Opens a page (`explorer`, `graph`, `heatmap`, `console`, `docs`, `docs-api`...) at a #/ route, in the one tab. */
   open(page: string, hash = ''): void {
@@ -73,7 +82,14 @@ export class WebPanels {
       const answer = await client().raw(m.path);
       let content = answer.body;
       try { content = JSON.stringify(JSON.parse(answer.body), null, 2); } catch { /* as it came */ }
-      await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({ language: 'json', content }), { preview: true, viewColumn: vscode.ViewColumn.Beside });
+      // Read-only (EDGEweb's run of test 4, 2027-01-01: an Untitled file made VS Code ask about saving it on close).
+      const name = (m.path.split('?')[0].split('/').filter(Boolean).pop() || 'answer').replace(/[^\w.:-]+/g, '_').slice(0, 80);
+      const uri = vscode.Uri.from({ scheme: 'edgedb-json', path: `/${name}.json`, query: String(++this.jsonCount) });
+      this.json.set(uri.toString(), content);
+      if (this.json.size > 50) this.json.delete(this.json.keys().next().value!);
+      const doc = await vscode.workspace.openTextDocument(uri);
+      await vscode.languages.setTextDocumentLanguage(doc, 'json');
+      await vscode.window.showTextDocument(doc, { preview: true, viewColumn: vscode.ViewColumn.Beside });
     } else if (m.type === 'external' && typeof m.url === 'string' && /^https?:\/\//.test(m.url)) {
       // VS Code asks before opening an address it does not trust.
       void vscode.env.openExternal(vscode.Uri.parse(m.url));

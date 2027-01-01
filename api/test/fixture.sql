@@ -11,6 +11,8 @@ INSERT INTO edb_names (catalog, k, name, origin) VALUES
   ('stock251', 'depot:1002', 'base\edgedb\test\vendor_test.app', 'archive'),
   ('stock251', 'depot:1003', 'base\edgedb\test\TestTowerLobby.mesh', 'archive'),
   ('stock251', 'depot:1004', 'base\edgedb\test\katana_test.mesh', 'archive'),
+  ('stock251', 'embedded:7:12:3', 'base\edgedb\test\katana_test.mesh', 'embedded'),
+  ('stock251', 'embedded:7:12:9', 'base\edgedb\test\katana_test.mesh', 'embedded'),
   ('stock25', 'depot:1001', 'base\edgedb\test\vendor_test.ent', 'archive'),
   ('stock25', 'depot:1002', 'base\edgedb\test\vendor_test.app', 'archive');
 

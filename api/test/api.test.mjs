@@ -71,6 +71,7 @@ describe('the routes', { skip }, () => {
     const by = Object.fromEntries(r.sections.map((s) => [s.section, s]));
     assert.deepEqual(r.sections.map((s) => s.section), ['names', 'records', 'labels', 'scripts', 'materials', 'classifications', 'scenes', 'world_sectors', 'quest_resources', 'documents']);
     assert.equal(by.names.rows[0].k, 'depot:1004');
+    assert.equal(by.names.rows.filter((n) => n.name.endsWith('katana_test.mesh')).length, 1, 'embedded copies fold into the depot key\'s row');
     assert.equal(by.records.rows[0].name, 'Items.TestKatana');
     assert.equal(by.labels.rows[0].k, '5001');
     assert.equal(by.scripts.rows[0].tbl, 'literal');

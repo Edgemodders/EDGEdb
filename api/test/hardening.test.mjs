@@ -119,7 +119,7 @@ describe('hardening', { skip }, () => {
         });
         assert.equal(res.status, 400);
         await new Promise((r) => server.close(r));
-        assert.equal((await db.query('SELECT count(*) n FROM edb_names')).rows[0].n, '6', 'nothing was deleted');
+        assert.equal((await db.query('SELECT count(*) n FROM edb_names')).rows[0].n, '8', 'nothing was deleted');
       } finally {
         await db.end();
       }

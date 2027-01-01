@@ -3,7 +3,7 @@
 // which lists the tools that claim it. Nothing here imports another extension's code.
 
 import * as vscode from 'vscode';
-import { argFor, gamePath, openersFor, REDCODE, type Opener, type Openers } from './core/index.js';
+import { argFor, claimsRecords, gamePath, openersFor, REDCODE, type Opener, type Openers } from './core/index.js';
 import { log } from './host.js';
 
 const base = (path: string): string => path.split(/[\\/]/).pop() ?? path;
@@ -93,7 +93,9 @@ export async function openRecord(record: string | undefined): Promise<void> {
     return;
   }
   try {
-    await vscode.commands.executeCommand('redcode.openTweakRecordIn', r);
+    // With no other tool claiming records, REDcode's Open In... is a list of one ("Open Record"): open the record at
+    // once instead (EDGEweb's run of test 3, step 9, 2027-01-01).
+    await vscode.commands.executeCommand(claimsRecords(installed()) ? 'redcode.openTweakRecordIn' : 'redcode.openTweakRecord', r);
   } catch (err) {
     void vscode.window.showWarningMessage(`REDcode could not open ${r}: ${err instanceof Error ? err.message : err}`);
   }

@@ -187,14 +187,14 @@ describe('opening a game file in its tool (DB6a)', () => {
   const everyTool = ['edgemodders.edgemat', 'edgemodders.edgewave', 'edgemodders.edgefx', 'edgemodders.edgequest', 'edgemodders.edgeanim', 'edgemodders.edgefab', REDCODE].map((id) => ext(id));
   const ids = (list) => list.map((o) => o.id);
 
-  test('each type opens first in the tool made for it, REDcode\'s CR2W editor last', () => {
-    assert.deepEqual(ids(openersFor('base\\a\\b.mesh', everyTool).available), ['redcode.mesh', 'edgemat', 'edgefab', 'redcode.cr2w']);
+  test('each type opens first in the tool made for it, REDcode\'s CR2W editor last (not beside a view of its own tab)', () => {
+    assert.deepEqual(ids(openersFor('base\\a\\b.mesh', everyTool).available), ['redcode.mesh', 'edgemat', 'edgefab']);
     assert.deepEqual(ids(openersFor('base\\a\\b.mlsetup', everyTool).available), ['edgemat', 'redcode.cr2w']);
     assert.deepEqual(ids(openersFor('base\\localization\\en-us\\vo\\x.wem', everyTool).available), ['edgewave', 'redcode.audio', 'redcode.cr2w']);
-    assert.deepEqual(ids(openersFor('base\\anim\\x.anims', everyTool).available), ['edgeanim', 'redcode.anims', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\anim\\x.anims', everyTool).available), ['edgeanim', 'redcode.anims']);
     assert.deepEqual(ids(openersFor('base\\fx\\x.effect', everyTool).available), ['edgefx', 'redcode.cr2w']);
     assert.deepEqual(ids(openersFor('base\\quest\\q.questphase', everyTool).available), ['edgequest', 'redcode.cr2w']);
-    assert.deepEqual(ids(openersFor('base\\worlds\\s.streamingsector', everyTool).available), ['redcode.sector', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\worlds\\s.streamingsector', everyTool).available), ['redcode.sector']);
     assert.deepEqual(ids(openersFor('base\\tex\\t.xbm', everyTool).available), ['redcode.texture', 'redcode.cr2w']);
     assert.deepEqual(ids(openersFor('base\\c\\x.ent', everyTool).available), ['redcode.cr2w']);
   });
@@ -229,8 +229,16 @@ describe('opening a game file in its tool (DB6a)', () => {
 
   test('"also" types open in the tool too, after the first choice: EDGEmat declaring .mesh leaves REDcode\'s 3D view first', () => {
     const edgemat = ext('edgemodders.edgemat', { displayName: 'EDGEmat', edgemodders: { opens: [{ files: { ext: ['mlsetup', 'mltemplate'], also: ['mesh'] }, command: 'edgemat.openMesh' }] } });
-    assert.deepEqual(ids(openersFor('a.mesh', [edgemat, ext(REDCODE)]).available), ['redcode.mesh', 'edgemodders.edgemat:edgemat.openMesh', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('a.mesh', [edgemat, ext(REDCODE)]).available), ['redcode.mesh', 'edgemodders.edgemat:edgemat.openMesh']);
     assert.deepEqual(ids(openersFor('a.mlsetup', [edgemat, ext(REDCODE)]).available), ['edgemodders.edgemat:edgemat.openMesh', 'redcode.cr2w']);
+  });
+
+  test('a TweakDB record opens straight on REDcode\'s page unless another tool claims records', () => {
+    const { claimsRecords } = core;
+    assert.equal(claimsRecords([ext(REDCODE), ext('edgemodders.edgemat')]), false);
+    assert.equal(claimsRecords([ext(REDCODE, { edgemodders: { opens: [{ tweakdb: { type: 'Item' }, command: 'redcode.x' }] } })]), false, 'REDcode\'s own claims do not count');
+    assert.equal(claimsRecords([ext('edgemodders.edgehack', { edgemodders: { opens: [{ tweakdb: { type: 'ObjectAction' }, command: 'edgehack.openQuickhack' }] } })]), true);
+    assert.equal(claimsRecords([ext('x.y', { edgemodders: { opens: [{ files: { ext: ['mesh'] }, command: 'x' }] } })]), false, 'a files claim is not a record claim');
   });
 
   test('each tool gets the argument it takes today; paths with slashes become game paths', () => {
