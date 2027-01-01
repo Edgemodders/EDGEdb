@@ -62,7 +62,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 5. Pick **Open in REDcode (CR2W editor)**. **Expect:** the file in REDcode's CR2W editor, read-only.
 6. Click the game path under the name. **Expect:** REDcode's 3D view again (the tab already open comes to the front).
 7. In the tab's **Uses**, right-click a `.mi` or `.mt` file, then **Open in Its Tool**. **Expect:** REDcode's CR2W editor on that file.
-8. **Search...** for `judy`, **Filter...** `sound`, right-click a `.wem` row, then **Open in Its Tool**. **Expect:** EDGEwave opens the sound.
+8. **Search...** for `judy_q` (a plain `judy` finds no sounds among its first files), right-click a `.wem` row, then **Open in Its Tool**. **Expect:** EDGEwave opens the sound.
 9. **Search...** for `Preset_Katana`, click the row under **TweakDB records**. **Expect:** REDcode opens the record, or its **Open In...** when a tool claims it.
 10. Disable REDcode, reload the window, and open `prx8.mesh`'s tab. **Expect:** "Opening game files needs REDcode, which reads your game's files." with **Get REDcode**, which opens REDcode's page in the Extensions view.
 
