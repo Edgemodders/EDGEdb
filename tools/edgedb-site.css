@@ -18,10 +18,18 @@ body.edgedb-flush .edgemods-header { margin-inline: 0; }
   .hm-hud { position: static; width: auto; margin: 16px 0; }
 }
 
-/* The Overview's "Two builds, side by side" table fits its column: site.css gives every table a 640px minimum (for the
-   docs' wide tables), which made this three-column one scroll sideways beside the footprint card (the owner,
-   2027-01-01). Its numbers and headings still keep it from squeezing below what they need. */
-.compare-wrap .compare-table { min-width: 0; }
+/* The explorer's tables fit their box: site.css gives every table a 640px minimum (for the docs' wide tables), which
+   made them scroll sideways with room to spare: the Overview's "Two builds", a quest's nodes, a sector's descriptors,
+   a record's editions, beside a side panel or on a phone (the owner, 2027-01-01). Their headings and numbers still keep
+   them from squeezing below what they need; past that, the box scrolls as before. The docs' own tables keep it. */
+.compare-wrap .compare-table, .table-wrap table { min-width: 0; }
+/* A heading of several words may take two lines rather than hold its column wide ("Block / descriptor" kept a
+   sector's variant sample 10px too wide beside its side panel). */
+.table-wrap th { white-space: normal; }
+/* site.css also makes every table's first cell 30% wide (its platform page's tables): in these it left a short first
+   column (a quest node's chunk) wide and empty while the next column broke its names mid-word. Only the width is
+   reset; the first cell's type stays as the team member styled it. */
+.table-wrap td:first-child { width: auto; }
 
 /* The footer's EDGEMODDERS.AI, a link since 2027-01-01 (sync-web, OUR_FOOTER_NAME): the pages' link colour, underlined on hover. */
 .edgemodders-link { color: var(--cyan, #19f3ff); text-decoration: none; }
