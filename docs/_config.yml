@@ -29,6 +29,8 @@ nav:
     url: /api.html
   - title: Extension
     url: /extension.html
+  - title: Open in a tool
+    url: /open-in-tools.html
   - title: Hand tests
     url: /testing.html
   - title: Install on the server

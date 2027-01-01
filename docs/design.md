@@ -95,6 +95,10 @@ The owner, 2027-01-01: an EDGEdb extension that runs in VS Code like the other E
 | How the MCP server, a separate process, gets a pass that lasts only 15 minutes. Proposed: the extension answers a local address with a fresh pass for a token it gave the server when it started it; outside VS Code the server says to open VS Code | DB5, with the owner |
 | A Nexus page as well as the Marketplace and Open VSX. **Decided 2027-01-01: not at first** (the owner) | Settled |
 
+## Opening a file in its tool (DB6, Proposed, 2027-01-01)
+
+The owner asked for a file in EDGEdb to open in REDcode's CR2W editor, or in the EDGE tool made for it when that is installed (EDGEmat for a material, EDGEwave for a sound or voice line). Proposed in [Open in a tool](open-in-tools.html): EDGEdb reads the `edgemodders.opens` declarations REDcode already reads for TweakDB records, extended with `"files"` entries, with a fallback table of the tools' commands until they declare; slices DB6a to DB6c, and the owner's questions there.
+
 ## DB4 built (2027-01-01)
 
 `extension/`, as in "The extension" above; the details in [Extension](extension.html).
