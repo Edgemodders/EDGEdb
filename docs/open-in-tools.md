@@ -65,7 +65,7 @@ REDcode reads it from every installed extension, running or not. Records are rea
 
 ## Names as links, in VS Code only (the owner's example, 2027-01-01)
 
-"These .mesh filenames could be links only in the EDGEdb extension and then open the REDcode 3D viewer or CR2W editor": the game paths the explorer's pages show (a file's **Known names**, the Uses and Used by lists, search results) become links when the page is in a VS Code tab, and stay plain text on the website.
+"These .mesh filenames could be links only in the EDGEdb extension and then open the REDcode 3D viewer or CR2W editor", and "same with .wave, .anim and other file paths or file names shown without a link under them": **every** game path or file name the explorer's pages show without a link of their own (a file's **Known names**, the Uses and Used by lists, search results, a scene's or sector's files, the tables) becomes a link when the page is in a VS Code tab, and stays plain text on the website. Each opens in its tool from the table above: a sound or voice line (`.wem`, `.opus`, `.opusinfo`) in EDGEwave, or REDcode's audio view without it; an `.anims` in REDcode's animation view (EDGEanim's when installed); a `.mesh` in the 3D view; anything else in REDcode's CR2W editor. A bare file name with no folder is looked up to its full path first (EDGEdb's search), and opens only when it names one file.
 
 | Point | Proposed |
 |---|---|
