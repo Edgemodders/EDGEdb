@@ -298,7 +298,7 @@ td.current { color: var(--yellow); }
 .g-node-shape { fill: var(--panel-2); stroke: var(--cyan); }
 .g-edge { stroke: var(--line); }
 .g-label { font: 400 11px var(--mono); fill: var(--dim); }
-.g-center-label { font: 600 12px var(--mono); fill: var(--yellow); }
+.g-center-label { font: 600 12px var(--mono); fill: var(--yellow); text-anchor: middle; }
 
 /* ---------- skeleton / loading / toast / drawer ---------- */
 @keyframes edb-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }

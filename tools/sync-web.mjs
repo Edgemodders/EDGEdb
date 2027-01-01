@@ -23,6 +23,10 @@ const OURS = [
     '.hero-title .edb { color: var(--yellow); }',
     '.hero-title .edb { color: var(--yellow); }\n.hero-title .edge { color: var(--fg); }',
     'EDGE in the page\'s white: site.css colours every span in a heading yellow'],
+  ['app.css',
+    '.g-center-label { font: 600 12px var(--mono); fill: var(--yellow); }',
+    '.g-center-label { font: 600 12px var(--mono); fill: var(--yellow); text-anchor: middle; }',
+    'a file\'s Local connections graph: the centre label centred in its box, not starting at the middle (the owner, 2027-01-01)'],
 ];
 
 /**

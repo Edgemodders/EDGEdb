@@ -28,6 +28,7 @@ How to keep it (the convention in every Edgemodders repo):
 
 - The SQL console said "API down: HTTP 404" on edgemods.ai: it asked the site's top for /health instead of EDGEdb's.
 - On a phone, the heatmap's panel no longer covers the header.
+- A file's Local connections graph centres the file's name in its box; it started at the middle.
 
 ### Other
 
