@@ -45,6 +45,11 @@ main.file { padding: 16px 20px 32px; max-width: 980px; }
 .btn { cursor: pointer; padding: 5px 12px; border-radius: 3px; border: 1px solid var(--yellow); background: transparent; color: var(--fg); font: inherit; margin: 4px 0 8px; }
 .btn.go { background: var(--yellow); color: #08090d; font-weight: 700; }
 h1 { margin: 0 0 2px; font-size: 20px; color: var(--yellow); overflow-wrap: anywhere; }
+/* A file's game path: a link to its main tool (docs/open-in-tools.md), and the tools' buttons under it. */
+.path.link { display: block; padding: 0; margin: 0 0 4px; border: 0; background: none; color: var(--cyan, #19f3ff); font: inherit; font-family: var(--vscode-editor-font-family, ui-monospace, monospace); font-size: 12px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.path.link:hover, .path.link:focus-visible { text-decoration: underline; outline: none; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0 0 6px; }
+.tools .dim { color: var(--dim); }
 .key { margin: 0 0 10px; font-family: var(--vscode-editor-font-family, ui-monospace, monospace); font-size: 12px; }
 .facts { margin: 0 0 12px; padding-left: 18px; }
 .explain { margin: 0 0 14px; padding: 8px 10px; border-left: 3px solid var(--cyan); background: var(--field); }

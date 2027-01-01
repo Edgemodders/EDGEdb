@@ -5,6 +5,8 @@
 import * as vscode from 'vscode';
 import { EdgedbError, fileWords } from './core/index.js';
 import { client, page, pass, sayError } from './host.js';
+import { getTool, openPath, openSummary } from './opens.js';
+import { REDCODE } from './core/index.js';
 
 export class FilePanels {
   private readonly open_ = new Map<string, vscode.WebviewPanel>();
@@ -34,6 +36,9 @@ export class FilePanels {
     });
     panel.webview.onDidReceiveMessage(async (m) => {
       if (m?.type === 'open' && typeof m.key === 'string') this.open(m.key);
+      // Its game path in its tool (opens.ts): the main one, or Open In...; Get REDcode when it is missing.
+      else if (m?.type === 'openPath' && typeof m.path === 'string') void openPath(m.path, m.pick === true);
+      else if (m?.type === 'getRedcode') void getTool(REDCODE);
       else if (m?.type === 'signIn') {
         if (await pass(true)) void this.load(key, panel);
       } else if (m?.type === 'ready') void this.load(key, panel);
@@ -46,7 +51,7 @@ export class FilePanels {
       const [file, raw] = await Promise.all([c.file(key).catch((err) => (err instanceof EdgedbError && err.status === 404 ? null : Promise.reject(err))), c.key(key)]);
       const words = fileWords(file, key);
       panel.title = words.title;
-      void panel.webview.postMessage({ type: 'file', key, words, raw: raw.sections });
+      void panel.webview.postMessage({ type: 'file', key, words, raw: raw.sections, opens: openSummary(words.path) });
     } catch (err) {
       void panel.webview.postMessage({ type: 'say', text: sayError(err), signIn: err instanceof EdgedbError && err.signIn });
     }

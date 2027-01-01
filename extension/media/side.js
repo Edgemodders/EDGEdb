@@ -47,12 +47,20 @@
       const ul = el('ul', 'rows');
       for (const r of g.rows) {
         const li = el('li');
-        const item = el(r.key ? 'button' : 'div', r.key ? 'row link' : 'row');
+        const clickable = r.key || r.record;
+        const item = el(clickable ? 'button' : 'div', clickable ? 'row link' : 'row');
         if (r.key) {
           item.type = 'button';
-          item.title = `Open ${r.key}`;
+          item.title = r.path ? `Open ${r.key}. Right-click to open it in its tool` : `Open ${r.key}`;
           item.addEventListener('click', () => vscode.postMessage({ type: 'open', key: r.key }));
+        } else if (r.record) {
+          item.type = 'button';
+          item.title = `Open ${r.record} in REDcode or the tool made for it`;
+          item.addEventListener('click', () => vscode.postMessage({ type: 'openRecord', record: r.record }));
         }
+        // The right-click menu (package.json, webview/context): a file's tools, or a record's Open In...
+        if (r.path) li.dataset.vscodeContext = JSON.stringify({ webviewSection: 'file', path: r.path, preventDefaultContextMenuItems: true });
+        else if (r.record) li.dataset.vscodeContext = JSON.stringify({ webviewSection: 'record', record: r.record, preventDefaultContextMenuItems: true });
         item.append(el('span', 'title', r.title), el('span', 'detail', r.detail));
         li.append(item);
         ul.append(li);

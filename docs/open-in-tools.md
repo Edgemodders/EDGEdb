@@ -2,9 +2,11 @@
 title: Open in a tool
 ---
 
-# Opening a game file in its tool (DB6, Proposed)
+# Opening a game file in its tool (DB6)
 
-**Asked by the owner, 2027-01-01:** from the EDGEdb extension, a file opens in REDcode's CR2W editor, and when another EDGE tool is installed that is made for it, in that tool's editor: a material in EDGEmat, a sound or voice line in EDGEwave, and so on for any tool an EDGEdb file type would naturally call. Everything here is **Proposed** until the owner agrees it.
+**The owner's go, 2027-01-01** ("yes": build DB6a, then DB5, and file the requests of DB6b). **DB6a built the same day** ([Extension](extension.html), "Open in a tool"; hand test 3 in [Hand tests](testing.html)).
+
+**Asked by the owner, 2027-01-01:** from the EDGEdb extension, a file opens in REDcode's CR2W editor, and when another EDGE tool is installed that is made for it, in that tool's editor: a material in EDGEmat, a sound or voice line in EDGEwave, and so on for any tool an EDGEdb file type would naturally call. The owner agreed the proposal below on 2027-01-01.
 
 ## What is there already
 

@@ -7,6 +7,7 @@ import * as vscode from 'vscode';
 import { EdgedbError, groups, shown, type ViewState } from './core/index.js';
 import { FilePanels } from './filePanel.js';
 import { client, log, pass, sayError } from './host.js';
+import { openPath, openRecord, pathArg, recordArg } from './opens.js';
 import { SidePanel } from './sidePanel.js';
 
 const STATE = 'edgedb.view';
@@ -23,6 +24,7 @@ export function activate(context: vscode.ExtensionContext) {
     clearSearch: () => clearSearch(),
     clearFilter: () => setFilter(undefined),
     open: (key) => files.open(key),
+    openRecord: (record) => void openRecord(record),
     signIn: () => signIn(),
   });
 
@@ -106,6 +108,11 @@ export function activate(context: vscode.ExtensionContext) {
       const k = typeof key === 'string' ? key : await vscode.window.showInputBox({ title: 'EDGEdb: Open a file', prompt: "A file's key, such as depot:1234567890", placeHolder: 'depot:...' });
       if (k?.trim()) files.open(k.trim());
     }),
+    // A game file in its tool (docs/open-in-tools.md): from a row's right-click, a file tab's buttons, or another
+    // extension with the game path. Open In... lists every tool that opens it, REDcode's CR2W editor last.
+    vscode.commands.registerCommand('edgedb.openInTool', (arg?: unknown) => openPath(pathArg(arg))),
+    vscode.commands.registerCommand('edgedb.openInToolPick', (arg?: unknown) => openPath(pathArg(arg), true)),
+    vscode.commands.registerCommand('edgedb.openRecordIn', (arg?: unknown) => openRecord(recordArg(arg))),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if ((e.affectsConfiguration('edgedb.url') || e.affectsConfiguration('edgemods.site')) && state.search) void runSearch(state.search);
     }),

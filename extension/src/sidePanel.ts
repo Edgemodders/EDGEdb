@@ -12,6 +12,7 @@ export interface SideActions {
   clearSearch(): void;
   clearFilter(): void;
   open(key: string): void;
+  openRecord(record: string): void;
   signIn(): void;
 }
 
@@ -48,6 +49,7 @@ export class SidePanel implements vscode.WebviewViewProvider {
       else if (m?.type === 'clearSearch') this.act.clearSearch();
       else if (m?.type === 'clearFilter') this.act.clearFilter();
       else if (m?.type === 'open' && typeof m.key === 'string') this.act.open(m.key);
+      else if (m?.type === 'openRecord' && typeof m.record === 'string') this.act.openRecord(m.record);
       else if (m?.type === 'signIn') this.act.signIn();
       else if (m?.type === 'ready') this.send();
     });

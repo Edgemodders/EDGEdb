@@ -131,3 +131,77 @@ describe("the side bar's Search and Filter, and the words", () => {
     assert.equal(fileType('zzz'), 'a .zzz file');
   });
 });
+
+describe('opening a game file in its tool (DB6a)', () => {
+  const { openersFor, argFor, readFileClaims, extOf, gamePath, REDCODE } = core;
+  const ext = (id, packageJSON = {}) => ({ id, packageJSON });
+  const everyTool = ['edgemodders.edgemat', 'edgemodders.edgewave', 'edgemodders.edgefx', 'edgemodders.edgequest', 'edgemodders.edgeanim', 'edgemodders.edgefab', REDCODE].map((id) => ext(id));
+  const ids = (list) => list.map((o) => o.id);
+
+  test('each type opens first in the tool made for it, REDcode\'s CR2W editor last', () => {
+    assert.deepEqual(ids(openersFor('base\\a\\b.mesh', everyTool).available), ['redcode.mesh', 'edgemat', 'edgefab', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\a\\b.mlsetup', everyTool).available), ['edgemat', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\localization\\en-us\\vo\\x.wem', everyTool).available), ['edgewave', 'redcode.audio', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\anim\\x.anims', everyTool).available), ['edgeanim', 'redcode.anims', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\fx\\x.effect', everyTool).available), ['edgefx', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\quest\\q.questphase', everyTool).available), ['edgequest', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\worlds\\s.streamingsector', everyTool).available), ['redcode.sector', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\tex\\t.xbm', everyTool).available), ['redcode.texture', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('base\\c\\x.ent', everyTool).available), ['redcode.cr2w']);
+  });
+
+  test('only what is installed is offered; the rest are suggested, one per tool, and REDcode missing is said', () => {
+    const onlyRedcode = openersFor('x.wem', [ext(REDCODE)]);
+    assert.deepEqual(ids(onlyRedcode.available), ['redcode.audio', 'redcode.cr2w']);
+    assert.deepEqual(onlyRedcode.missing.map((o) => o.tool), ['EDGEwave']);
+    assert.equal(onlyRedcode.noRedcode, false);
+    const nothing = openersFor('x.mesh', []);
+    assert.deepEqual(nothing.available, []);
+    assert.equal(nothing.noRedcode, true);
+    assert.deepEqual(nothing.missing.map((o) => o.tool), ['EDGEmat', 'EDGEfab'], 'REDcode is said apart, not as a suggestion');
+  });
+
+  test('a tool that declares what it opens replaces its table rows; a bad entry is skipped and said', () => {
+    const declared = ext('edgemodders.edgewave', { displayName: 'EDGEwave', edgemodders: { opens: [
+      { files: { ext: ['wem', 'OPUS', 'bnk'] }, command: 'edgewave.openGameFile' },
+      { files: { ext: [] }, command: 'x' },
+      { tweakdb: { type: 'Item' }, command: 'edgewave.item' },
+    ] } });
+    const said = [];
+    const claims = readFileClaims([declared], (m) => said.push(m));
+    assert.equal(claims.length, 1);
+    assert.deepEqual(claims[0].exts, ['wem', 'opus', 'bnk']);
+    assert.equal(said.length, 1);
+    const t = openersFor('x.bnk', [declared, ext(REDCODE)]);
+    assert.deepEqual(t.available.map((o) => o.label), ['Open in EDGEwave', 'Open in REDcode (CR2W editor)']);
+    assert.equal(t.available[0].how.command, 'edgewave.openGameFile');
+    assert.ok(!openersFor('x.wem', [declared, ext(REDCODE)]).available.some((o) => o.id === 'edgewave'), 'its table row is gone');
+  });
+
+  test('each tool gets the argument it takes today; paths with slashes become game paths', () => {
+    const byId = (id) => core.FALLBACK.find((o) => o.id === id);
+    const p = 'base/a/b.mesh';
+    assert.equal(gamePath('/base/a/b.mesh'), 'base\\a\\b.mesh');
+    assert.equal(argFor(byId('edgemat'), p), 'base\\a\\b.mesh');
+    assert.deepEqual(argFor(byId('edgewave'), 'x.wem'), { path: 'x.wem' });
+    assert.deepEqual(argFor(byId('edgefab'), p), { kind: 'mesh', path: 'base\\a\\b.mesh' });
+    assert.deepEqual(argFor(byId('redcode.audio'), 'x.wem'), { kind: 'file', file: { name: 'x.wem' } });
+    assert.deepEqual(argFor(byId('edgefx'), 'base\\fx\\boom.effect'), { path: 'base\\fx\\boom.effect', name: 'boom.effect' });
+    assert.equal(argFor(byId('redcode.cr2w'), p), 'base\\a\\b.mesh');
+    assert.equal(extOf('A\\B.MESH'), 'mesh');
+    assert.equal(extOf('noext'), '');
+  });
+
+  test('search rows and a file\'s words carry the game path, and a record row its name', () => {
+    const g = groups([
+      { section: 'names', rows: [{ k: 'depot:1', name: 'base\\a\\b.mesh' }] },
+      { section: 'records', rows: [{ k: '123', kind: 'Item', name: 'Items.Katana' }] },
+    ]);
+    assert.equal(g[0].rows[0].path, 'base\\a\\b.mesh');
+    assert.equal(g[1].rows[0].record, 'Items.Katana');
+    const w = fileWords({ key: 'depot:1', name: 'base\\a\\b.mesh', names: 1, ext: 'mesh', kind: null, copies: 1, storedBytes: 10, classification: null,
+      out: { others: 1, top: [{ k: 'depot:2', name: 'base\\a\\c.mi', ext: 'mi', links: 1 }] }, in: { others: 0, top: [] } }, 'depot:1');
+    assert.equal(w.path, 'base\\a\\b.mesh');
+    assert.equal(w.uses[0].path, 'base\\a\\c.mi');
+  });
+});

@@ -10,6 +10,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 |---|---|---|
 | [1. The extension against a PC's own API](#1-the-extension-against-a-pcs-own-api) | DB4 | Passed (EDGEweb's run, 2026-12-31 on the PC's clock) |
 | [2. The extension signed in on edgemods.ai](#2-the-extension-signed-in-on-edgemodsai) | DB4 | Not run |
+| [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Not run |
 
 ## 1. The extension against a PC's own API
 
@@ -44,3 +45,24 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 3. **Look:** are the words for a file plain enough to tell what it is and what it is for? (Yes or no, and what to change.)
 
 **Report:** the step that went otherwise, and the **EDGEdb** output channel's lines.
+
+## 3. A game file in its tool
+
+**Shows:** a file opening in REDcode or the EDGE tool made for it, from the side bar and from a file's tab (DB6a, [Open in a tool](open-in-tools.html)). **For a script**, on the dev PC. **Time:** about 15 minutes.
+
+**Needs:**
+- As test 1: a scratch profile in the HUD theme, the extension's build from `main`, `edgedb.url` at a PC's own EDGEdb API on the full copy.
+- In the same profile: REDcode with its game folder set (REDbridge running), EDGEmat, EDGEwave and EDGEanim; not EDGEfab (to see **Get EDGEfab...**).
+
+1. **Search...** for `prx8`, then right-click the row `prx8.mesh`. **Expect:** a menu with **Open in Its Tool** and **Open In...** only (no Cut, Copy or Paste).
+2. **Open in Its Tool**. **Expect:** REDcode's 3D view of `prx8.mesh` opens in a tab.
+3. Click the row. **Expect:** the file's tab, with its game path in cyan under the name, then **Open in REDcode (3D view)** and **Open In...**.
+4. **Open In...**. **Expect:** a list, in this order: REDcode (3D view), EDGEmat, REDcode (CR2W editor), then **Get EDGEfab...** with "EDGEfab opens 3D models as props".
+5. Pick **Open in REDcode (CR2W editor)**. **Expect:** the file in REDcode's CR2W editor, read-only.
+6. Click the game path under the name. **Expect:** REDcode's 3D view again (the tab already open comes to the front).
+7. In the tab's **Uses**, right-click a `.mi` or `.mt` file, then **Open in Its Tool**. **Expect:** REDcode's CR2W editor on that file.
+8. **Search...** for `judy`, **Filter...** `sound`, right-click a `.wem` row, then **Open in Its Tool**. **Expect:** EDGEwave opens the sound.
+9. **Search...** for `Preset_Katana`, click the row under **TweakDB records**. **Expect:** REDcode opens the record, or its **Open In...** when a tool claims it.
+10. Disable REDcode, reload the window, and open `prx8.mesh`'s tab. **Expect:** "Opening game files needs REDcode, which reads your game's files." with **Get REDcode**, which opens REDcode's page in the Extensions view.
+
+**Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines (each opening is logged).

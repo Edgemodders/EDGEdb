@@ -6,6 +6,10 @@ export interface Row {
   detail: string;
   /** A depot key (depot:123...) when the row is a file: it opens in a tab. */
   key?: string;
+  /** The file's game path, when known: it opens in its tool (core/opens.ts). */
+  path?: string;
+  /** A TweakDB record's name, for a record row: REDcode's Open In... opens it. */
+  record?: string;
 }
 
 export interface Group {
@@ -84,10 +88,10 @@ export function rowWords(section: string, r: Record<string, unknown>): Row {
   switch (section) {
     case 'names': {
       const name = text(r.name);
-      return { title: base(name) || text(r.k), detail: `${fileType(extOf(name))}${folder(name) ? ` in ${folder(name)}` : ''}`, key: text(r.k) || undefined };
+      return { title: base(name) || text(r.k), detail: `${fileType(extOf(name))}${folder(name) ? ` in ${folder(name)}` : ''}`, key: text(r.k) || undefined, path: name || undefined };
     }
     case 'records':
-      return { title: text(r.name), detail: `TweakDB ${text(r.kind) || 'record'}` };
+      return { title: text(r.name), detail: `TweakDB ${text(r.kind) || 'record'}`, record: text(r.name) || undefined };
     case 'labels':
       return { title: text(r.name), detail: 'a TweakDB label' };
     case 'scripts':
@@ -97,11 +101,11 @@ export function rowWords(section: string, r: Record<string, unknown>): Row {
     case 'classifications':
       return { title: text(r.key), detail: [text(r.kind), text(r.snippet)].filter(Boolean).join(': '), key: text(r.key) || undefined };
     case 'scenes':
-      return { title: base(text(r.path)), detail: `a scene in ${folder(text(r.path))}`, key: text(r.k) || undefined };
+      return { title: base(text(r.path)), detail: `a scene in ${folder(text(r.path))}`, key: text(r.k) || undefined, path: text(r.path) || undefined };
     case 'world_sectors':
-      return { title: base(text(r.path)), detail: `a world sector${text(r.category) ? `, ${text(r.category)}` : ''}${text(r.hit) ? `, holding ${text(r.hit)}` : ''}`, key: text(r.k) || undefined };
+      return { title: base(text(r.path)), detail: `a world sector${text(r.category) ? `, ${text(r.category)}` : ''}${text(r.hit) ? `, holding ${text(r.hit)}` : ''}`, key: text(r.k) || undefined, path: text(r.path) || undefined };
     case 'quest_resources':
-      return { title: base(text(r.path)), detail: `a quest phase${text(r.hit) ? `, with ${text(r.hit)}` : ''}`, key: text(r.k) || undefined };
+      return { title: base(text(r.path)), detail: `a quest phase${text(r.hit) ? `, with ${text(r.hit)}` : ''}`, key: text(r.k) || undefined, path: text(r.path) || undefined };
     case 'documents':
       return { title: text(r.doc), detail: `a planning document${r.bytes ? `, ${Math.round(Number(r.bytes) / 1024)} KB` : ''}` };
     default:
@@ -111,6 +115,8 @@ export function rowWords(section: string, r: Record<string, unknown>): Row {
 
 export interface FileWords {
   title: string;
+  /** The file's game path, when its name is known: the tab's link and its Open in ... buttons. */
+  path?: string;
   /** Short facts in words: what it is, where it is stored, how many names it goes by. */
   facts: string[];
   /** Why it is missing or odd, when EDGEdb has an explanation. */
@@ -141,6 +147,7 @@ const neighbour = (n: { k: string; name: string; ext: string; links: number }): 
   title: base(n.name) || n.k,
   detail: `${fileType(n.ext || extOf(n.name))}${n.links > 1 ? `, ${n.links} references` : ''}`,
   key: n.k,
+  path: n.name || undefined,
 });
 
 /** One file (/api/graph/file/<key>) in words; null when EDGEdb knows nothing about the key. */
@@ -155,6 +162,7 @@ export function fileWords(f: FileLike | null, key: string): FileWords {
   const explanation = c ? [c.kind ? `${c.kind}` : '', c.explanation ?? ''].filter(Boolean).join(': ') : undefined;
   return {
     title: f.name ? base(f.name) : key,
+    path: f.name || undefined,
     facts,
     explanation: explanation || undefined,
     uses: f.out.top.map(neighbour),

@@ -98,7 +98,36 @@
           "group": "navigation@4.5"
         }
       ],
+      "webview/context": [
+        {
+          "command": "edgedb.openInTool",
+          "when": "(webviewId == 'edgedb.search' || webviewId == 'edgedb.file') && webviewSection == 'file'",
+          "group": "navigation@1"
+        },
+        {
+          "command": "edgedb.openInToolPick",
+          "when": "(webviewId == 'edgedb.search' || webviewId == 'edgedb.file') && webviewSection == 'file'",
+          "group": "navigation@2"
+        },
+        {
+          "command": "edgedb.openRecordIn",
+          "when": "webviewId == 'edgedb.search' && webviewSection == 'record'",
+          "group": "navigation@1"
+        }
+      ],
       "commandPalette": [
+        {
+          "command": "edgedb.openInTool",
+          "when": "false"
+        },
+        {
+          "command": "edgedb.openInToolPick",
+          "when": "false"
+        },
+        {
+          "command": "edgedb.openRecordIn",
+          "when": "false"
+        },
         {
           "command": "edgedb.searchChange",
           "when": "false"
@@ -162,6 +191,21 @@
       {
         "command": "edgedb.signIn",
         "title": "Sign in (through EDGEmods)",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openInTool",
+        "title": "Open in Its Tool",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openInToolPick",
+        "title": "Open In...",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openRecordIn",
+        "title": "Open Record In...",
         "category": "EDGEdb"
       }
     ],

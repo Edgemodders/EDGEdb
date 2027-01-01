@@ -26,6 +26,8 @@
       b.append(el('span', 'title', r.title), el('span', 'detail', r.detail));
       b.addEventListener('click', () => vscode.postMessage({ type: 'open', key: r.key }));
       const li = el('li');
+      // Right-click: the file's tools (package.json, webview/context).
+      if (r.path) li.dataset.vscodeContext = JSON.stringify({ webviewSection: 'file', path: r.path, preventDefaultContextMenuItems: true });
       li.append(b);
       ul.append(li);
     }
@@ -74,7 +76,38 @@
     const w = m.words;
     const c = $('content');
     c.replaceChildren();
-    c.append(el('h1', '', w.title), el('p', 'key', m.key));
+    c.append(el('h1', '', w.title));
+    // Its game path as a link to its main tool, and the tools under it (docs/open-in-tools.md, DB6a).
+    const o = m.opens || {};
+    if (w.path) {
+      const link = el('button', 'path link', w.path);
+      link.type = 'button';
+      link.title = o.main ? o.main : 'Open it in its tool';
+      link.addEventListener('click', () => vscode.postMessage({ type: 'openPath', path: w.path }));
+      c.append(link);
+    }
+    c.append(el('p', 'key', m.key));
+    if (w.path) {
+      const bar = el('div', 'tools');
+      if (o.main) {
+        const main = el('button', 'btn go', o.main);
+        main.type = 'button';
+        main.addEventListener('click', () => vscode.postMessage({ type: 'openPath', path: w.path }));
+        bar.append(main);
+        const pick = el('button', 'btn', 'Open In...');
+        pick.type = 'button';
+        pick.title = o.others ? `${o.others + 1} tools open it, and the ones you could add` : 'The tools that open it, and the ones you could add';
+        pick.addEventListener('click', () => vscode.postMessage({ type: 'openPath', path: w.path, pick: true }));
+        bar.append(pick);
+      } else if (o.noRedcode) {
+        bar.append(el('span', 'dim', 'Opening game files needs REDcode, which reads your game\'s files.'));
+        const get = el('button', 'btn', 'Get REDcode');
+        get.type = 'button';
+        get.addEventListener('click', () => vscode.postMessage({ type: 'getRedcode' }));
+        bar.append(get);
+      }
+      c.append(bar);
+    }
     const facts = el('ul', 'facts');
     for (const f of w.facts) facts.append(el('li', '', f));
     c.append(facts);
