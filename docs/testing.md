@@ -11,6 +11,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 | [1. The extension against a PC's own API](#1-the-extension-against-a-pcs-own-api) | DB4 | Passed (EDGEweb's run, 2026-12-31 on the PC's clock) |
 | [2. The extension signed in on edgemods.ai](#2-the-extension-signed-in-on-edgemodsai) | DB4 | Not run |
 | [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Not run |
+| [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Not run |
 
 ## 1. The extension against a PC's own API
 
@@ -66,3 +67,22 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 10. Disable REDcode, reload the window, and open `prx8.mesh`'s tab. **Expect:** "Opening game files needs REDcode, which reads your game's files." with **Get REDcode**, which opens REDcode's page in the Extensions view.
 
 **Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines (each opening is logged).
+
+## 4. The website's pages in a tab
+
+**Shows:** the website's explorer, map, heatmap and docs in a VS Code tab, with their game paths as links to the tools (DB5's first half). **For a script**, on the dev PC, in the same profile as test 3. **Time:** about 15 minutes.
+
+**Needs:** as test 3.
+
+1. Open `prx8.mesh`'s tab (as test 3, steps 1 to 3), then **Open in the Explorer**. **Expect:** a tab **EDGEdb Explorer** with the file's page as on edgemods.ai/edgedb: no EDGEmods header row, the green **DATABASE** bar on top, the page's numbers filled in from EDGEdb.
+2. Click the game path under the name (dotted cyan). **Expect:** REDcode's 3D view of `prx8.mesh`.
+3. In **Known names**, right-click a path. **Expect:** **Open in Its Tool** and **Open In...**.
+4. Click **Files** in the Database bar, search `judy` in the page's own search box. **Expect:** the results in the same tab; the tab stays the Explorer.
+5. Click **Graph** in the Database bar. **Expect:** the same tab, now **EDGEdb Map**, drawing the file-type families.
+6. Click a family, then **Open in Explorer** on a file in its panel. **Expect:** the Explorer at that file's page, in the same tab.
+7. In a file's page, click **Key JSON**. **Expect:** the answer as JSON in an editor beside the tab.
+8. From the view's **...** menu, **Open the Heatmap**, then click a table. **Expect:** the heatmap in the tab, then that table's page in the Explorer.
+9. **Open the Docs**, type a word in its search and press Enter. **Expect:** the Explorer's search with that word, in the tab.
+10. Click the footer's **EDGEMODDERS.AI**. **Expect:** VS Code asks to open https://edgemodders.ai in the browser.
+
+**Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines.

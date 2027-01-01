@@ -96,17 +96,37 @@
           "command": "edgedb.clearFilter",
           "when": "view == edgedb.search && edgedb.filterOn",
           "group": "navigation@4.5"
+        },
+        {
+          "command": "edgedb.openExplorer",
+          "when": "view == edgedb.search",
+          "group": "pages@1"
+        },
+        {
+          "command": "edgedb.openMap",
+          "when": "view == edgedb.search",
+          "group": "pages@2"
+        },
+        {
+          "command": "edgedb.openHeatmap",
+          "when": "view == edgedb.search",
+          "group": "pages@3"
+        },
+        {
+          "command": "edgedb.openDocs",
+          "when": "view == edgedb.search",
+          "group": "pages@4"
         }
       ],
       "webview/context": [
         {
           "command": "edgedb.openInTool",
-          "when": "(webviewId == 'edgedb.search' || webviewId == 'edgedb.file') && webviewSection == 'file'",
+          "when": "(webviewId == 'edgedb.search' || webviewId == 'edgedb.file' || webviewId == 'edgedb.web') && webviewSection == 'file'",
           "group": "navigation@1"
         },
         {
           "command": "edgedb.openInToolPick",
-          "when": "(webviewId == 'edgedb.search' || webviewId == 'edgedb.file') && webviewSection == 'file'",
+          "when": "(webviewId == 'edgedb.search' || webviewId == 'edgedb.file' || webviewId == 'edgedb.web') && webviewSection == 'file'",
           "group": "navigation@2"
         },
         {
@@ -206,6 +226,26 @@
       {
         "command": "edgedb.openRecordIn",
         "title": "Open Record In...",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openExplorer",
+        "title": "Open the Explorer",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openMap",
+        "title": "Open the Database Map",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openHeatmap",
+        "title": "Open the Heatmap",
+        "category": "EDGEdb"
+      },
+      {
+        "command": "edgedb.openDocs",
+        "title": "Open the Docs",
         "category": "EDGEdb"
       }
     ],

@@ -120,6 +120,31 @@ export class EdgedbClient {
     return data as T;
   }
 
+  /**
+   * A call passed on as it is, for the web pages in VS Code tabs (DB5): their `api/...` calls come through the bridge,
+   * and go out with the pass, which never enters the page. The answer as status, type and text. `path` starts with /api/.
+   */
+  async raw(path: string, init: { method?: 'GET' | 'POST'; body?: string; contentType?: string } = {}): Promise<{ status: number; contentType: string; body: string }> {
+    if (!/^\/api\/[^\s]*$/.test(path) && path !== '/health') return { status: 404, contentType: 'application/json', body: '{"error":"Not found."}' };
+    const method = init.method === 'POST' ? 'POST' : 'GET';
+    const go = (pass: string | undefined) => this.fetchFn(`${this.base}${path}`, {
+      method,
+      headers: { accept: 'application/json, text/plain, */*', ...(pass ? { authorization: `Bearer ${pass}` } : {}), ...(method === 'POST' ? { 'content-type': init.contentType || 'application/json' } : {}) },
+      ...(method === 'POST' ? { body: init.body ?? '' } : {}),
+    });
+    try {
+      let pass = await this.o.pass?.().catch(() => undefined);
+      let res = await go(pass);
+      if (res.status === 401) {
+        pass = await this.o.signIn?.();
+        if (pass) res = await go(pass);
+      }
+      return { status: res.status, contentType: res.headers.get('content-type') ?? 'application/json', body: await res.text() };
+    } catch {
+      return { status: 502, contentType: 'application/json', body: JSON.stringify({ error: `${new URL(this.base).host} did not answer. Check your connection.` }) };
+    }
+  }
+
   search(q: string, per = 15): Promise<SearchAnswer> {
     return this.get(`/api/search?q=${encodeURIComponent(q)}&per=${per}`);
   }

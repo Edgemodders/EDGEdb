@@ -9,6 +9,7 @@ import { FilePanels } from './filePanel.js';
 import { client, log, pass, sayError } from './host.js';
 import { openPath, openRecord, pathArg, recordArg } from './opens.js';
 import { SidePanel } from './sidePanel.js';
+import { WebPanels } from './webPanel.js';
 
 const STATE = 'edgedb.view';
 
@@ -17,7 +18,8 @@ export function activate(context: vscode.ExtensionContext) {
   const saved = context.globalState.get<{ search?: string; filter?: string }>(STATE) ?? {};
   const state: ViewState = { search: saved.search, filter: saved.filter };
   let busy = '';
-  const files = new FilePanels(context);
+  const web = new WebPanels(context);
+  const files = new FilePanels(context, (key) => web.open('explorer', `#/file/${encodeURIComponent(key)}`));
   const side = new SidePanel(context, {
     search: (q) => runSearch(q),
     filter: (f) => setFilter(f),
@@ -113,6 +115,11 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('edgedb.openInTool', (arg?: unknown) => openPath(pathArg(arg))),
     vscode.commands.registerCommand('edgedb.openInToolPick', (arg?: unknown) => openPath(pathArg(arg), true)),
     vscode.commands.registerCommand('edgedb.openRecordIn', (arg?: unknown) => openRecord(recordArg(arg))),
+    // The web version's pages in a tab (DB5), as on edgemods.ai/edgedb/.
+    vscode.commands.registerCommand('edgedb.openExplorer', () => web.open('explorer')),
+    vscode.commands.registerCommand('edgedb.openMap', () => web.open('graph')),
+    vscode.commands.registerCommand('edgedb.openHeatmap', () => web.open('heatmap')),
+    vscode.commands.registerCommand('edgedb.openDocs', () => web.open('docs')),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if ((e.affectsConfiguration('edgedb.url') || e.affectsConfiguration('edgemods.site')) && state.search) void runSearch(state.search);
     }),

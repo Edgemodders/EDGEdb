@@ -19,6 +19,14 @@ const activity = fs.readFileSync('../tools/brand/activity.svg', 'utf8');
 fs.writeFileSync('images/tab-dark.svg', activity.replace('stroke="currentColor"', 'stroke="#fcee0a"'));
 fs.writeFileSync('images/tab-light.svg', activity.replace('stroke="currentColor"', 'stroke="#08090d"'));
 
+// The web version's pages (../web, made by tools/sync-web.mjs), copied for the tabs of DB5 (src/webPanel.ts): the
+// same files the site serves, so both show the same pictures. Only the names the API would serve, as it does.
+fs.rmSync('web', { recursive: true, force: true });
+fs.mkdirSync('web', { recursive: true });
+for (const f of fs.readdirSync('../web')) {
+  if (/^[a-z0-9][a-z0-9._-]*\.(html|js|css|png)$/i.test(f)) fs.copyFileSync(path.join('../web', f), path.join('web', f));
+}
+
 if (watch) {
   const contexts = await Promise.all([esbuild.context(extension), esbuild.context(core)]);
   await Promise.all(contexts.map((c) => c.watch()));

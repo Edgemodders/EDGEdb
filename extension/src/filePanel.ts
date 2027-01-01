@@ -11,7 +11,8 @@ import { REDCODE } from './core/index.js';
 export class FilePanels {
   private readonly open_ = new Map<string, vscode.WebviewPanel>();
 
-  constructor(private readonly context: vscode.ExtensionContext) {}
+  /** `explorer`: opens a key's page in the web version's explorer tab (DB5). */
+  constructor(private readonly context: vscode.ExtensionContext, private readonly explorer?: (key: string) => void) {}
 
   open(key: string): void {
     const had = this.open_.get(key);
@@ -39,6 +40,7 @@ export class FilePanels {
       // Its game path in its tool (opens.ts): the main one, or Open In...; Get REDcode when it is missing.
       else if (m?.type === 'openPath' && typeof m.path === 'string') void openPath(m.path, m.pick === true);
       else if (m?.type === 'getRedcode') void getTool(REDCODE);
+      else if (m?.type === 'explorer') this.explorer?.(key);
       else if (m?.type === 'signIn') {
         if (await pass(true)) void this.load(key, panel);
       } else if (m?.type === 'ready') void this.load(key, panel);

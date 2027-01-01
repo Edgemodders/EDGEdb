@@ -87,8 +87,9 @@
       c.append(link);
     }
     c.append(el('p', 'key', m.key));
-    if (w.path) {
+    {
       const bar = el('div', 'tools');
+      bar.id = 'tools';
       if (o.main) {
         const main = el('button', 'btn go', o.main);
         main.type = 'button';
@@ -106,6 +107,12 @@
         get.addEventListener('click', () => vscode.postMessage({ type: 'getRedcode' }));
         bar.append(get);
       }
+      // The web version's page for it (DB5): names, copies, scenes and more, as on edgemods.ai.
+      const explorer = el('button', 'btn', 'Open in the Explorer');
+      explorer.type = 'button';
+      explorer.title = 'Its page in EDGEdb\'s explorer, as on edgemods.ai, in a tab';
+      explorer.addEventListener('click', () => vscode.postMessage({ type: 'explorer' }));
+      bar.append(explorer);
       c.append(bar);
     }
     const facts = el('ul', 'facts');

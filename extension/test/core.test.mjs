@@ -3,6 +3,7 @@
 // against a stand-in, and the side bar's Search and Filter words. No VS Code here.
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 import core from '../dist/core.js';
 import { skip, start } from '../../api/test/helpers.mjs';
@@ -44,6 +45,17 @@ describe('against the real API on the sample database', { skip }, () => {
     assert.match(missing.explanation, /facial animation/);
     const raw = await c.key('depot:1002');
     assert.ok(raw.sections.some((s) => s.section === 'edges_out'), 'the raw values come with it');
+  });
+
+  test('a web page\'s call passed on as it is (DB5): the answer\'s status, type and text; nothing but api/ and health', async () => {
+    const ok = await c.raw('/api/graph/file/depot:1002');
+    assert.equal(ok.status, 200);
+    assert.match(ok.contentType, /json/);
+    assert.equal(JSON.parse(ok.body).key, 'depot:1002');
+    assert.equal((await c.raw('/health')).status, 200);
+    assert.equal((await c.raw('/api/nothing-here')).status, 404);
+    assert.equal((await c.raw('/graph.js')).status, 404, 'a page file is not a call');
+    assert.equal((await c.raw('https://example.com/')).status, 404);
   });
 
   test('a mistake in words: too short a search, a key EDGEdb does not know', async () => {
@@ -129,6 +141,43 @@ describe("the side bar's Search and Filter, and the words", () => {
     assert.equal(fileType('mesh'), 'a 3D model (mesh)');
     assert.equal(fileType('.XBM'), 'a texture');
     assert.equal(fileType('zzz'), 'a .zzz file');
+  });
+});
+
+describe('the web version\'s pages in a tab (DB5)', () => {
+  const { webPageHtml, pageOf, fileOf, titleOf } = core;
+  const graph = readFileSync(new URL('../../web/graph.html', import.meta.url), 'utf8');
+  const o = { page: 'graph', cspSource: 'https://res.test', webBase: 'https://res.test/ext/web', bridgeScript: 'https://res.test/ext/media/bridge.js', bridgeStyle: 'https://res.test/ext/media/bridge.css', hash: '#/file/depot%3A1' };
+
+  test('a page keeps its own files and scripts; EDGEmods\' header row, its stylesheet and script and the icon are left out', () => {
+    const html = webPageHtml(graph, o);
+    assert.doesNotMatch(html, /edgemods-header|\/assets\/header\.css|edgemods-header\.js|rel="icon"/);
+    assert.match(html, /<script src="graph\.js" defer><\/script>/);
+    assert.match(html, /edgemods-subbar/, 'the Database bar stays');
+  });
+
+  test('the head starts with the policy (no address reachable), the base, the page and hash, and the bridge before any page script', () => {
+    const html = webPageHtml(graph, o);
+    const head = /<head[^>]*>([\s\S]*?)<\/head>/.exec(html)[1];
+    assert.match(head, /^\s*<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https:\/\/res\.test;[^"]*connect-src 'none'">/);
+    assert.match(head, /<base href="https:\/\/res\.test\/ext\/web\/">/);
+    assert.match(head, /<meta name="edgedb-page" content="graph">/);
+    assert.match(head, /<meta name="edgedb-hash" content="#\/file\/depot%3A1">/);
+    assert.ok(html.indexOf('media/bridge.js') > 0 && html.indexOf('media/bridge.js') < html.indexOf('<script src="graph.js"'), 'the bridge runs first');
+    assert.equal((html.match(/Content-Security-Policy/g) || []).length, 1, 'the page\'s own policy meta, if any, is dropped');
+    assert.match(webPageHtml(graph, { ...o, hash: '"><script>' }), /<meta name="edgedb-hash" content="">/, 'a hash that is not a #/ route is dropped');
+  });
+
+  test('a link\'s page, as sync-web writes them', () => {
+    assert.equal(pageOf(''), 'explorer');
+    assert.equal(pageOf('./'), 'explorer');
+    assert.equal(pageOf('./#/search?q=x'), 'explorer');
+    assert.equal(pageOf('graph'), 'graph');
+    assert.equal(pageOf('docs-api.html'), 'docs-api');
+    assert.equal(pageOf('api/key/x'), undefined);
+    assert.equal(fileOf('docs-api'), 'docs-api.html');
+    assert.equal(fileOf('../secrets'), undefined);
+    assert.equal(titleOf('graph'), 'EDGEdb Map');
   });
 });
 

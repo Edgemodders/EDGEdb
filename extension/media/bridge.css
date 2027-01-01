@@ -1,0 +1,11 @@
+/* The bridge's own look in a web page shown in a VS Code tab (media/bridge.js): a game path as a link to its tool. */
+.edgedb-path { color: var(--cyan, #19f3ff); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.edgedb-path:hover, .edgedb-path:focus-visible { text-decoration-style: solid; outline: none; }
+
+/* The Database bar's look, as on edgemods.ai (EDGEmods' public/header.css, the sub-bar): the tab does not load the
+   website's stylesheet, as it leaves EDGEmods' header row out. Keep in step with it. */
+.edgemods-subbar.bar { background: var(--panel, #10131b); border-bottom: 1px solid rgba(93,255,161,.4); }
+.edgemods-subbar.bar > .wrap { max-width: 1240px; gap: 8px 18px; }
+.edgemods-subbar.bar nav a:hover, .edgemods-subbar.bar nav a[aria-current="page"], .edgemods-subbar.bar .console-link:hover { color: var(--green, #5dffa1); }
+.edgemods-subbar .mark { color: var(--fg, #e3e6ee); text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+.edgemods-subbar .mark b { padding: 1px 7px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .2em; color: #08090d; background: var(--green, #5dffa1); }

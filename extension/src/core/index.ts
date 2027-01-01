@@ -2,4 +2,5 @@
 export * from './api.js';
 export * from './opens.js';
 export * from './view.js';
+export * from './webpage.js';
 export * from './words.js';

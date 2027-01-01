@@ -7,6 +7,8 @@ coverage/
 # The extension's build copies its icons from tools/brand and docs/assets, and writes its notices
 extension/images/
 extension/ThirdPartyNotices.txt
+# ... and the web pages, from web/, for its tabs (DB5)
+extension/web/
 
 # Settings and secrets: never in git
 .env

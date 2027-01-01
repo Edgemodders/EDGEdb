@@ -99,6 +99,18 @@ The owner, 2027-01-01: an EDGEdb extension that runs in VS Code like the other E
 
 The owner asked for a file in EDGEdb to open in REDcode's CR2W editor, or in the EDGE tool made for it when that is installed (EDGEmat for a material, EDGEwave for a sound or voice line). Proposed in [Open in a tool](open-in-tools.html): EDGEdb reads the `edgemodders.opens` declarations REDcode already reads for TweakDB records, extended with `"files"` entries, with a fallback table of the tools' commands until they declare; slices DB6a to DB6c, and the owner's questions there.
 
+## DB5, first half built (2027-01-01)
+
+With the owner's go (after DB6a): the website's pages in a VS Code tab through the bridge, as "The visualizations" above proposed, with every game path in them a link to its tool (the owner's example, [Open in a tool](open-in-tools.html)). Details in [Extension](extension.html), "The website's pages in a tab".
+
+| Point | Settled while building |
+|---|---|
+| The pages | The same files as the site's `web/`, copied into the extension at build; no page is changed for VS Code. EDGEmods' header row, its stylesheet and script and the site's icon are left out of the tab; the Database bar stays, its look from `media/bridge.css` (the website's is EDGEmods' `header.css`) |
+| One tab | A page's link to another page opens it in the same tab, so the tab moves between pages as on the website; `#/` routes stay in the page |
+| The bridge's reach | Only `api/...` and `health` calls are passed on; anything else a page asks gets 404 in the page. A raw JSON link opens the answer in an editor; an outside link goes through VS Code's own prompt |
+| Links | A game path shown as plain text (a folder with backslashes and a typed file name) becomes a link; a bare file name is not marked, as a name alone may be several files (looking it up is for later) |
+| Left | The MCP server with **Connect an Assistant**, and how its separate process gets a pass (the open point above) |
+
 ## DB4 built (2027-01-01)
 
 `extension/`, as in "The extension" above; the details in [Extension](extension.html).
