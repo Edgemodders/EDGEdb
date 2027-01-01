@@ -67,13 +67,31 @@ EDGEmods gains a small endpoint that issues the pass and one that answers nginx'
 
 ## The extension (Proposed)
 
-A rebuilt **EDGEdb** extension under Edgemodders, following the rules every EDGE tool follows:
+The owner, 2027-01-01: an EDGEdb extension that runs in VS Code like the other EDGE tools, with the same scaffolding, branding and release workflow, calling the API on edgemods.ai for its lookups and showing the same visualizations as the web version. It replaces the team member's small `clients/edgedatabase` (one search command, a side panel and an API address setting), and keeps what it did.
 
-- **Search and Filter** in its side bar view (the owner's rule, 2026-12-20), with **one Clear button**, the `clear-all` icon, directly right of the funnel (2026-12-23).
-- The HUD look and EDGEfx's button states; editor pictures in the REDnode HUD theme.
-- A file's details in plain words, raw values one click away: no raw JSON.
-- The graph and heatmap in editor tabs, reusing the web pages' drawing, instead of opening the browser.
-- An MCP server with the same read-only questions, as every EDGE feature ships in the UI and for assistants.
+| Point | Proposed |
+|---|---|
+| Where | A workspace of its own in this repository, `extension/`, beside `api/`, with its `src/core` free of VS Code imports so the MCP server can bundle it (as EDGEmods' extension) |
+| Its id and name | `edgemodders.edgedb`, **EDGEdb**, publisher `edgemodders`, MIT, VS Code 1.101 or newer, EDGEkit too |
+| Branding | The family's HUD brackets; the icon's letters "DB" from `tools/brand`, an activity bar icon with a database glyph inside the brackets (the brackets stay, only the inner glyph is new), badges from `tools/brand/badges.py`, the REDnode HUD theme in every picture |
+| Where the data comes from | `https://edgemods.ai/edgedb/api/...`, the same API the web pages call. A setting `edgedb.site` (default `https://edgemods.ai`) for a PC's own site. No database on the player's PC |
+| Signing in | EDGEmods' pass, as built in DB2: `vscode.authentication.getSession('edgemods', ['edgedb'])`, VS Code asks once, a 15-minute EDGEdb-only pass, asked again before each call and on a 401. Without the EDGEmods extension, EDGEdb says so and offers to install it (EDGEkit carries both). Who may use it follows EDGEmods' setting: admins and EDGEdb's allow list for now |
+| The side bar | **Search** (asks the API's one search box across names, records, labels, scenes, quests, sectors, materials, documents) and **Filter** (narrows what is shown), both in the view's header and its two boxes, **one Clear** right of the funnel, the filled magnifier while a search is on, an empty list saying which of the two emptied it (every tool's rules). Results grouped by kind, in plain words |
+| A file's tab | What it is in plain words (type, name, where it is stored, its explanation when it is missing), what it uses and what uses it, each a link to that file's tab; raw values one click away, never raw JSON first |
+| The visualizations | The team member's own pages, the same files the website serves from `web/` (the explorer's overview, the database map, the heatmap, the SQL console for admins), each in an editor tab, so the pictures are the web version's. Inside a webview their `fetch('api/...')` calls go through a small bridge loaded first: it passes each call to the extension, which asks edgemods.ai with the pass and hands back the answer. **The pass never enters the webview**, the webview talks to no address (`connect-src 'none'`), and links between the pages open the right tab. `tools/sync-web.mjs` keeps one copy of the pages for both |
+| For assistants | An MCP server (`dist/mcp.js`) with the same read-only questions: search, a file's details, its references both ways, a file's neighbourhood, the paths between two files. Its text from the database is fenced as data. **Connect an Assistant (MCP)...** as in every EDGE tool. How the separate MCP process gets a fresh pass is DB5's open point (below) |
+| Release | EDGEfx's pattern: `release.yml` started by hand, with **Make a release** publishing the VSIX to the Marketplace and Open VSX and tagging `v<version>`, the notes from `extension/CHANGELOG.md`, `tools/release/readme-check.mjs` first, `README.marketplace.md`. Nothing is released without the owner's go for that version |
+| Tests | The core and the bridge against the real API on the sample database (as `api/test`), the pages in headless Chrome through the bridge, then EDGEweb's scripted run in a scratch profile, then the owner's look |
+
+| Slice | What | Its test |
+|---|---|---|
+| DB4 | The scaffold and brand, the sign-in through EDGEmods, the API client, the side bar's Search and Filter, a file's tab, the release workflow (written, not run) | Automated against the sample database; EDGEweb's scripted run in a scratch profile signed in with a throwaway account on a PC's site |
+| DB5 | The visualizations in editor tabs through the bridge, and the MCP server with Connect an Assistant | Automated, pages in headless Chrome through the bridge; EDGEweb's run; the owner's look |
+
+| Open | Whose |
+|---|---|
+| How the MCP server, a separate process, gets a pass that lasts only 15 minutes. Proposed: the extension answers a local address with a fresh pass for a token it gave the server when it started it; outside VS Code the server says to open VS Code | DB5, with the owner |
+| A Nexus page as well as the Marketplace and Open VSX. Proposed: not at first; EDGEdb is for modders in VS Code | The owner |
 
 ## DB1 built (2026-12-24)
 
@@ -156,8 +174,8 @@ For the owner's goal of 2026-12-26 (the database, the API and the visualizations
 | DB1 | The API rebuilt and hardened, in TypeScript, running on a PC against a small sample of the data | Automated tests against a sample database |
 | DB2 | The sign-in gate through EDGEmods (EDGEmods' side too) | Automated, then signing in from a browser and from VS Code |
 | DB3 | On the server: the service, its read-only login and settings file, nginx | The server session's checks |
-| DB4 | The extension, with Search and Filter | Automated, then a scripted run in a scratch profile |
-| DB5 | The graph and heatmap in VS Code, and the MCP tools | Automated, then a look |
+| DB4 | The extension, with Search and Filter, a file's tab, the sign-in, its brand and release workflow ("The extension", above) | Automated, then a scripted run in a scratch profile |
+| DB5 | The web version's visualizations in VS Code, and the MCP tools | Automated, then a look |
 
 ## Open
 
