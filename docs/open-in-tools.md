@@ -86,7 +86,7 @@ edgemods.ai/edgedb/ could offer **Open in VS Code** on a file's page: a link `vs
 |---|---|---|
 | DB6a | `extension/src/core/opens.ts` (no VS Code: reads declarations and the fallback table, picks the tools for a game path), the file tab's buttons and its name as a link, the side bar's right-click, records through REDcode, the words for a missing tool |
 | DB5 with links | The web pages in tabs through the bridge (DB5), with the game paths in them as links to the tools (above) | Automated, with stand-in extensions; EDGEweb's scripted run with REDcode and EDGEmat installed; the owner's look |
-| DB6b | Requests to REDcode for `"files"` entries in the contract, and to each tool to declare (and take a string), once the owner agrees the shape | Each tool's own; EDGEdb drops each fallback row |
+| DB6b | Requests to REDcode for `"files"` entries in the contract, and to each tool to declare (and take a string). **Filed 2027-01-01** with the owner's yes: [REDcode#70](https://github.com/Edgemodders/REDcode/issues/70) (the shape, and EDGEanim), [EDGEmat#39](https://github.com/Edgemodders/EDGEmat/issues/39), [EDGEwave#20](https://github.com/Edgemodders/EDGEwave/issues/20), [EDGEfx#3](https://github.com/Edgemodders/EDGEfx/issues/3), [EDGEquest#15](https://github.com/Edgemodders/EDGEquest/issues/15), [EDGEfab#16](https://github.com/Edgemodders/EDGEfab/issues/16), [EDGEhack#8](https://github.com/Edgemodders/EDGEhack/issues/8) (its tweakdb claims, which REDcode reads already) | Each tool's own; EDGEdb drops each fallback row |
 | DB6c | The website's Open in VS Code link and the extension's link handler; `edgedb_open` in the MCP server | Automated; the owner opens a file from edgemods.ai |
 
 ## Open, for the owner
