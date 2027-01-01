@@ -109,10 +109,14 @@ describe('the pages', { skip }, () => {
       assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, `${path}: every script is a file`);
       assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, `${path}: no calls to Google`);
       // EDGEmods' header row links EDGEmods' own pages from the site's top, on purpose; every other address is relative.
-      const bar = /<div class="bar edgemods-bar">[\s\S]*?<\/div><\/div>/.exec(html)?.[0] ?? '';
+      const bar = /<link rel="stylesheet" href="\/assets\/header\.css">[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
       assert.ok(bar, `${path}: EDGEmods' header row, not EDGEmodders' (the owner, 2027-01-01)`);
-      assert.match(bar, /EDGE<span class="mods">mods<\/span>/);
-      assert.match(bar, /<a href="\.\/" aria-current="page">Database<\/a>/);
+      assert.match(bar, /<header class="bar edgemods-header" data-edgemods-header>/);
+      assert.match(bar, /<a class="logo" href="\/"><span class="dot"><\/span>EDGE<span>mods<\/span><\/a>/, 'written as EDGEmods writes it');
+      assert.match(bar, /<a href="\/edgedb\/" aria-current="page">Database<\/a>/);
+      assert.match(html, /<script src="edgemods-header\.js" defer><\/script>/, `${path}: the signed-in row comes from EDGEmods`);
+      assert.match(html, /<div class="bar bar2 edgemods-subbar"><div class="wrap">\s*<a class="mark" href="\.\/"><b>Database<\/b><\/a>/, `${path}: the sub-bar is led by Database`);
+      if (html.includes('EDGEMODDERS.AI')) assert.match(html, /<a class="edgemodders-link" href="https:\/\/edgemodders\.ai">EDGEMODDERS\.AI<\/a>/, `${path}: the footer links edgemodders.ai`);
       assert.doesNotMatch(html, /EDGEMODDERS<\/b> \/ CYBERPUNK 2077/, `${path}: no EDGEmodders header row left`);
       assert.doesNotMatch(html.replace(bar, ''), /(?:src|href)="\/(?!\/)/, `${path}: addresses are relative, so the pages work under /edgedb/`);
     }

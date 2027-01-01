@@ -26,31 +26,55 @@ const OURS = [
 ];
 
 /**
- * EDGEmods' own header row, in place of the EDGEmodders one their pages carry: the EDGEdb pages are part of
- * edgemods.ai (the owner, 2027-01-01). EDGEmods' main links, as its pages' header has them (packages/server's
- * layout.ts), Database marked as this page, and the account. Root addresses on purpose: they are EDGEmods' pages.
- * Its look is tools/edgemods-bar.css, copied beside the pages and linked here, as the console page links no stylesheet.
+ * EDGEmods' own header row, in place of the EDGEmodders one their pages carry: the EDGEdb pages are pages of
+ * edgemods.ai, as EDGEmod Reviews' are, with the same header (the owner, 2027-01-01). The markup is EDGEmods'
+ * siteHeader() (packages/server/src/pages/layout.ts) with Database as the page, and its look is EDGEmods' own
+ * /assets/header.css, so the row is the same on both. tools/edgemods-header.js then fetches EDGEmods' row for the
+ * signed-in person (GET /api/v1/header?at=database), with their account menu, and puts it in place of this copy.
+ * Root addresses on purpose: they are EDGEmods' pages. On a PC without EDGEmods in front, the row stays this copy,
+ * unstyled. edgedb-site.css is ours (the footer's link).
  */
-const EDGEMODS_BAR = `<link rel="stylesheet" href="edgemods-bar.css">
-<div class="bar edgemods-bar"><div class="wrap">
-  <a class="edgemods-logo" href="/"><span class="dot"></span>EDGE<span class="mods">mods</span></a>
-  <nav aria-label="EDGEmods">
-    <a href="/mods">Browse</a>
-    <a href="/mods?sort=new">New</a>
-    <a href="/reviews">Reviews</a>
-    <a href="/deck">Browser Deck</a>
-    <a href="/editor">Editor</a>
-    <a href="/publish">Add a mod</a>
-    <a href="./" aria-current="page">Database</a>
-  </nav>
-  <a class="edgemods-account" href="/me">Account</a>
-</div></div>`;
+const EDGEMODS_BAR = `<link rel="stylesheet" href="/assets/header.css">
+<link rel="stylesheet" href="edgedb-site.css">
+<header class="bar edgemods-header" data-edgemods-header><div class="wrap">
+  <a class="logo" href="/"><span class="dot"></span>EDGE<span>mods</span></a>
+  <nav aria-label="Main"><a href="/mods">Browse</a><a href="/mods?sort=new">New</a><a href="/reviews">Reviews</a><a href="/deck">Browser Deck</a><a href="/editor">Editor</a><a href="/publish">Add a mod</a><a href="/edgedb/" aria-current="page">Database</a></nav>
+  <form action="/mods" role="search"><label class="sr" for="topq">Search mods</label>
+    <input class="search" id="topq" name="q" type="search" placeholder="Search mods" value=""></form>
+  <div class="account"></div>
+</div></header>
+<script src="edgemods-header.js" defer></script>`;
+/** Their second row (Overview, Files, ... Console) is EDGEdb's sub-bar, led by Database as Reviews' is by Reviews. */
+const THEIR_SUBBAR = '<div class="bar bar2"><div class="wrap">';
+const OUR_SUBBAR = '<div class="bar bar2 edgemods-subbar"><div class="wrap">\n  <a class="mark" href="./"><b>Database</b></a>';
+const subbar = (page, html) => {
+  const found = html.split(THEIR_SUBBAR).length - 1;
+  if (found !== 1) throw new Error(`sync-web: ${page} has ${found} second rows; update THEIR_SUBBAR`);
+  return html.replace(THEIR_SUBBAR, OUR_SUBBAR);
+};
 const THEIR_BAR = /<div class="bar"><div class="wrap">\s*<span><span class="dot"><\/span><b>EDGEMODDERS<\/b>[^<]*<\/span>\s*<nav aria-label="Primary navigation">[\s\S]*?<\/nav>\s*<\/div><\/div>/g;
 /** Every page's header row becomes EDGEmods'; a page without theirs stops the copy. */
 const header = (page, html) => {
   const found = html.match(THEIR_BAR)?.length ?? 0;
   if (found !== 1) throw new Error(`sync-web: ${page} has ${found} EDGEmodders header rows; update THEIR_BAR`);
   return html.replace(THEIR_BAR, EDGEMODS_BAR);
+};
+/** Our edits to their pages, after the addresses are made relative, each found exactly once: [page, theirs, ours, why]. */
+const PAGE_OURS = [
+  ['console.html', '<body>', '<body class="edgedb-flush">',
+    'the console\'s body has no side padding, which EDGEmods\' header row reaches past (edgedb-site.css, .edgedb-flush)'],
+  ['heatmap.html', '<a href="heatmap" style="color:var(--yellow)">Heatmap</a>', '<a href="heatmap" aria-current="page">Heatmap</a>',
+    'the sub-bar marks the page as the graph page does, in the sub-bar\'s green, not an inline yellow'],
+];
+/** The footer's EDGEMODDERS.AI, plain text in theirs, becomes a link to it (the owner, 2027-01-01). */
+const THEIR_FOOTER_NAME = 'EDGEMODDERS &middot; EDGEMODDERS.AI</span>';
+const OUR_FOOTER_NAME = 'EDGEMODDERS &middot; <a class="edgemodders-link" href="https://edgemodders.ai">EDGEMODDERS.AI</a></span>';
+let footers = 0;
+const footer = (page, html) => {
+  const found = html.split(THEIR_FOOTER_NAME).length - 1;
+  if (found > 1) throw new Error(`sync-web: ${page} has ${found} footer names; update THEIR_FOOTER_NAME`);
+  footers += found;
+  return html.replace(THEIR_FOOTER_NAME, OUR_FOOTER_NAME);
 };
 const applied = new Set();
 const ours = (file, text) => {
@@ -85,6 +109,8 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
     .replace(/(["'`(])\/api\//g, '$1api/')
     .replace(/(["'(])\/((?:app|site|docs|fonts-inline)\.css|(?:explorer-[a-z]+|graph|heatmap)\.js|docs(?:-[a-z]+)?\.html)/g, '$1$2')
     .replace(/(["'(])\/(graph|heatmap|console)(["'?#)])/g, '$1$2$3')
+    // The console's api('/health'): at the site's top it reached EDGEmods and said "API down: HTTP 404".
+    .replace(/(["'`])\/health(["'`])/g, '$1health$2')
     .replace(/(["'(])\/assets\/brand\/icon\.png/g, '$1icon.png')
     .replace(/href="\/#\//g, 'href="./#/')
     .replace(/href="\/"/g, 'href="./"');
@@ -94,6 +120,14 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
     let html = relative(readFileSync(join(pg, page), 'utf8'));
     html = html.replace(/<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '');
     html = header(page, html);
+    html = subbar(page, html);
+    for (const [name, theirs, mine, why] of PAGE_OURS) {
+      if (name !== page) continue;
+      const at = html.split(theirs).length - 1;
+      if (at !== 1) throw new Error(`sync-web: ${page} has ${at} copies of the text for "${why}"; update PAGE_OURS`);
+      html = html.replace(theirs, mine);
+    }
+    html = footer(page, html);
     let n = 0;
     html = html.replace(/<script>([\s\S]*?)<\/script>/g, (_all, code) => {
       const name = `${page.replace(/\.html$/, '')}.inline${n ? `-${n}` : ''}.js`;
@@ -108,8 +142,10 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
   for (const f of styles) writeFileSync(join(web, f), ours(f, relative(readFileSync(join(pg, f), 'utf8'))));
   const icon = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'assets', 'brand', 'icon.png');
   if (existsSync(icon)) copyFileSync(icon, join(web, 'icon.png'));
-  // The header row's look, ours (EDGEMODS_BAR links it).
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), 'edgemods-bar.css'), join(web, 'edgemods-bar.css'));
+  // Ours, linked and loaded by EDGEMODS_BAR: the footer link's look, and the script that fetches EDGEmods' header row.
+  for (const f of ['edgedb-site.css', 'edgemods-header.js']) copyFileSync(join(dirname(fileURLToPath(import.meta.url)), f), join(web, f));
+  // Not every page has the footer (the graph and the heatmap have none), but some must: else their text changed.
+  if (!footers) throw new Error('sync-web: no page has the footer name; update THEIR_FOOTER_NAME');
   const missed = OURS.filter(([, , , why]) => !applied.has(why));
   if (missed.length) throw new Error(`sync-web: no file for ${missed.map(([name]) => name).join(', ')} in OURS`);
   console.log(`web/: ${pages.length} pages, ${scripts.length} scripts, ${styles.length} stylesheets from ${pg}, ${OURS.length} edits of ours`);

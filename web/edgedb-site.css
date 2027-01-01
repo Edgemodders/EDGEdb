@@ -1,0 +1,15 @@
+/* Ours, on the EDGEdb pages (tools/sync-web.mjs copies it into web/ and links it). The header row and the sub-bar's
+   look come from EDGEmods' own /assets/header.css; this holds only what is EDGEdb's. */
+
+/* The console's body has no side padding; EDGEmods' header row reaches 16px past a padded one's edges. */
+body.edgedb-flush .edgemods-header { margin-inline: 0; }
+
+/* The heatmap's panel floats 108px from the top, under a header that tall; on a phone EDGEmods' header wraps taller,
+   so there the panel sits in the page below it. */
+@media (max-width: 700px) {
+  .hm-hud { position: static; width: auto; margin: 16px 0; }
+}
+
+/* The footer's EDGEMODDERS.AI, a link since 2027-01-01 (sync-web, OUR_FOOTER_NAME): the pages' link colour, underlined on hover. */
+.edgemodders-link { color: var(--cyan, #19f3ff); text-decoration: none; }
+.edgemodders-link:hover { text-decoration: underline; }

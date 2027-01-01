@@ -316,7 +316,7 @@ function emptyState(title, message, actions = '') {
   return `<div class="empty-state"><div class="es-icon">${ico.radar}</div><h2>${esc(title)}</h2><p>${esc(message)}</p>${actions ? `<div class="btn-row">${actions}</div>` : ''}</div>`;
 }
 function errorPanel(err, extra = '') {
-  return `<div class="error-state" role="alert"><h3>Could not load this view</h3><p>${esc(err?.message || 'Unknown error')}</p>${extra ? `<p class="subtle">${esc(extra)}</p>` : ''}<div class="btn-row"><button class="btn btn-y sm" type="button" data-retry>Try again</button><a class="btn ghost sm" href="/health" target="_blank" rel="noopener">API health ↗</a></div></div>`;
+  return `<div class="error-state" role="alert"><h3>Could not load this view</h3><p>${esc(err?.message || 'Unknown error')}</p>${extra ? `<p class="subtle">${esc(extra)}</p>` : ''}<div class="btn-row"><button class="btn btn-y sm" type="button" data-retry>Try again</button><a class="btn ghost sm" href="health" target="_blank" rel="noopener">API health ↗</a></div></div>`;
 }
 function renderError(err) {
   document.title = 'Signal interrupted · EDGEdb EDB Explorer';

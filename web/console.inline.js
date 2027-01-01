@@ -16,7 +16,7 @@ async function api(path, opts) {
 async function pingHealth() {
   const el = $('health');
   try {
-    const b = await api('/health');
+    const b = await api('health');
     el.textContent = `ok · ${b.catalogs} catalogs`; el.className = 'ok';
   } catch (e) { el.textContent = 'API down: ' + e.message; el.className = ''; }
 }

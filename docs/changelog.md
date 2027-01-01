@@ -17,12 +17,17 @@ How to keep it (the convention in every Edgemodders repo):
 ### New
 
 - EDGEdb is on edgemods.ai at https://edgemods.ai/edgedb/, for the people EDGEmods lets in: the 2.51 database (recovery-v1) with its pages, signed in through EDGEmods.
-- EDGEdb's pages wear EDGEmods' header, as part of edgemods.ai: the EDGEmods logo, its Browse, New, Reviews, Browser Deck, Editor, Add a mod and Database links, and Account.
+- EDGEdb's pages are pages of edgemods.ai, as EDGEmod Reviews' are: EDGEmods' own header row, exactly as on its other pages, with your account menu and Database marked, and under it a Database bar (Overview, Files, ... Console) in the look of the Reviews bar. The footer's EDGEMODDERS.AI links to https://edgemodders.ai.
 - The database map and every file-type family's view are worked out when EDGEdb starts, so they open at once, not after half a minute.
 - The EDGEdb API: read-only answers about the game files (names, references both ways, stored copies, explanations of missing files, scenes, quests, world sectors, imported structures, one search box across all of them), with the original's routes and answers. Every session is read-only, every question times out, there is a rate limit per person, errors tell a visitor nothing internal, and the SQL console is for admins.
 - Searching is fast on the full database: indexes for the words searched (`api/sql/search-indexes.sql`, added after a load), and the overview's counts ready when the API starts. The search box asks for one word of 3 letters or more.
 - The team member's pages on the site, at edgemods.ai/edgedb/: the explorer, the database map (file-type families, one family, one file), the heatmap of every table, the SQL console and their docs. The API answers the graph's questions (`/api/graph/...`, `/api/path`, `/api/heatmap`); the map is ready when the API starts. The explorer's title reads "Explore EDGEDB", in EDGEmods' colours.
 - EDGEdb uses your EDGEmods sign-in: at edgemods.ai/edgedb/ in a browser signed in to EDGEmods, and from VS Code with a short-lived pass the EDGEmods extension lends after asking you once. Open to everyone signed in to EDGEmods since 2027-01-01 (admins only before, while it was put together); the SQL console stays with admins.
+
+### Fixed
+
+- The SQL console said "API down: HTTP 404" on edgemods.ai: it asked the site's top for /health instead of EDGEdb's.
+- On a phone, the heatmap's panel no longer covers the header.
 
 ### Other
 
