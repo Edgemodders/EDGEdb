@@ -30,6 +30,7 @@ How to keep it (the convention in every Edgemodders repo):
 
 ### Fixed
 
+- The Overview's "Two builds, side by side" table fits beside the footprint card; it scrolled sideways, held to a width meant for the docs' wide tables.
 - The search lists a file once: a file embedded in others has keys of its own, and its copies showed as extra rows of the same path, whose pages said the file was not in the game. The file's own key comes first.
 - The SQL console said "API down: HTTP 404" on edgemods.ai: it asked the site's top for /health instead of EDGEdb's.
 - On a phone, the heatmap's panel no longer covers the header.

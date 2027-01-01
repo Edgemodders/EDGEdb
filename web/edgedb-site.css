@@ -18,6 +18,11 @@ body.edgedb-flush .edgemods-header { margin-inline: 0; }
   .hm-hud { position: static; width: auto; margin: 16px 0; }
 }
 
+/* The Overview's "Two builds, side by side" table fits its column: site.css gives every table a 640px minimum (for the
+   docs' wide tables), which made this three-column one scroll sideways beside the footprint card (the owner,
+   2027-01-01). Its numbers and headings still keep it from squeezing below what they need. */
+.compare-wrap .compare-table { min-width: 0; }
+
 /* The footer's EDGEMODDERS.AI, a link since 2027-01-01 (sync-web, OUR_FOOTER_NAME): the pages' link colour, underlined on hover. */
 .edgemodders-link { color: var(--cyan, #19f3ff); text-decoration: none; }
 .edgemodders-link:hover { text-decoration: underline; }
