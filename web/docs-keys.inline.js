@@ -6,7 +6,7 @@
     var q = input.value.trim();
     if (!q) { input.focus(); return; }
     // 1-character queries land on the explorer search page, which shows the minimum-length hint.
-    location.href = '/#/search?q=' + encodeURIComponent(q);
+    location.href = './#/search?q=' + encodeURIComponent(q);
   }
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); go(); }

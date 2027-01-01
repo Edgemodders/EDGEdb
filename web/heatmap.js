@@ -211,7 +211,7 @@
   canvas.addEventListener('mouseleave', () => { hoverRect = null; tip.style.display = 'none'; });
   canvas.addEventListener('click', () => {
     if (!hoverRect) return;
-    location.href = `/#/table/${hoverRect.schema}/${hoverRect.table}`;
+    location.href = `./#/table/${hoverRect.schema}/${hoverRect.table}`;
   });
 
   function setMetric(m) {

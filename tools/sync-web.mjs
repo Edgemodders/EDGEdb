@@ -162,7 +162,8 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
     // The console's api('/health'): at the site's top it reached EDGEmods and said "API down: HTTP 404".
     .replace(/(["'`])\/health(["'`])/g, '$1health$2')
     .replace(/(["'(])\/assets\/brand\/icon\.png/g, '$1icon.png')
-    .replace(/href="\/#\//g, 'href="./#/')
+    // The explorer's pages, /#/..., in links and in scripts (the map's Open in Explorer, the docs' search, a heatmap click).
+    .replace(/(["'`])\/#\//g, '$1./#/')
     .replace(/href="\/"/g, 'href="./"');
 
   const notes = [];

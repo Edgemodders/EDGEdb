@@ -1,7 +1,7 @@
 // The visualizations: the graph answers over the sample database (1001 .ent -> 1002 .app -> 1003 .mesh, and 1002 ->
 // 1009, a key with no name), the heatmap, and the pages in web/ with their own Content-Security-Policy.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -122,6 +122,16 @@ describe('the pages', { skip }, () => {
       assert.equal(html.split(icon).length, 2, `${path}: edgemods.ai's tab icon, once (the owner, 2027-01-01)`);
       assert.doesNotMatch(html, /<link rel="icon"(?![^>]*\/assets\/icon\.png)/, `${path}: no other tab icon`);
       assert.doesNotMatch(html.replace(bar, '').replace(icon, ''), /(?:src|href)="\/(?!\/)/, `${path}: addresses are relative, so the pages work under /edgedb/`);
+    }
+  });
+
+  test('their scripts ask nothing from the site\'s top, which is EDGEmods under /edgedb/ (the map\'s Open in Explorer went there)', () => {
+    const web = new URL('../../web/', import.meta.url);
+    for (const f of readdirSync(web).filter((n) => n.endsWith('.js') && n !== 'edgemods-header.js')) {
+      const text = readFileSync(new URL(f, web), 'utf8');
+      // A string starting with one slash and a letter or #: an address from the site's top. Protocol-relative // is not one.
+      const found = [...text.matchAll(/["'`](\/(?!\/)[A-Za-z#][^"'`\s]*)/g)].map((m) => m[1]).filter((a) => !/^\/[gimsuy]*$/.test(a));
+      assert.deepEqual(found, [], `${f}: addresses from the site's top`);
     }
   });
 

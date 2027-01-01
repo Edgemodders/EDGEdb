@@ -1383,11 +1383,11 @@
   const stat = (value, label) => `<div class="s-stat"><b>${value}</b><span>${esc(label)}</span></div>`;
 
   function explorerFileHref(key, cat) {
-    return '/#/file/' + encodeURIComponent(key) + (cat && cat !== 'stock251' ? '?catalog=' + encodeURIComponent(cat) : '');
+    return './#/file/' + encodeURIComponent(key) + (cat && cat !== 'stock251' ? '?catalog=' + encodeURIComponent(cat) : '');
   }
   function explorerTableHref(tid) {
     const i = tid.indexOf('.');
-    return '/#/table/' + encodeURIComponent(tid.slice(0, i)) + '/' + encodeURIComponent(tid.slice(i + 1));
+    return './#/table/' + encodeURIComponent(tid.slice(0, i)) + '/' + encodeURIComponent(tid.slice(i + 1));
   }
   function breakdownText(n) {
     const parts = [];
@@ -2232,7 +2232,7 @@
         }
         const it = searchState.items[searchState.active] || searchState.items[0];
         if (it) openSearchItem(it);
-        else if (q) { closeResults(); location.href = '/#/search?q=' + encodeURIComponent(q); }
+        else if (q) { closeResults(); location.href = './#/search?q=' + encodeURIComponent(q); }
       } else if (e.key === 'Escape') {
         closeResults();
         searchEl.blur();
