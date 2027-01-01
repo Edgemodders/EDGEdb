@@ -124,6 +124,26 @@
           "command": "edgedb.openDocs",
           "when": "view == edgedb.search",
           "group": "pages@4"
+        },
+        {
+          "command": "edgedb.openExplorer",
+          "when": "view == edgedb.search",
+          "group": "navigation@5"
+        },
+        {
+          "command": "edgedb.openMap",
+          "when": "view == edgedb.search",
+          "group": "navigation@5.1"
+        },
+        {
+          "command": "edgedb.openHeatmap",
+          "when": "view == edgedb.search",
+          "group": "navigation@5.2"
+        },
+        {
+          "command": "edgedb.openDocs",
+          "when": "view == edgedb.search",
+          "group": "navigation@5.3"
         }
       ],
       "webview/context": [
@@ -239,22 +259,26 @@
       {
         "command": "edgedb.openExplorer",
         "title": "Open the Explorer",
-        "category": "EDGEdb"
+        "category": "EDGEdb",
+        "icon": "$(browser)"
       },
       {
         "command": "edgedb.openMap",
         "title": "Open the Database Map",
-        "category": "EDGEdb"
+        "category": "EDGEdb",
+        "icon": "$(type-hierarchy)"
       },
       {
         "command": "edgedb.openHeatmap",
         "title": "Open the Heatmap",
-        "category": "EDGEdb"
+        "category": "EDGEdb",
+        "icon": "$(table)"
       },
       {
         "command": "edgedb.openDocs",
         "title": "Open the Docs",
-        "category": "EDGEdb"
+        "category": "EDGEdb",
+        "icon": "$(book)"
       },
       {
         "command": "edgedb.mcpSetup",
