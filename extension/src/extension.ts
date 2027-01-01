@@ -98,6 +98,20 @@ export function activate(context: vscode.ExtensionContext) {
 
   context.subscriptions.push(
     log,
+    // Links from edgemods.ai's EDGEdb pages (Open in VS Code, Open in EDGEkit; the owner, 2027-01-01):
+    // <editor>://edgemodders.edgedb/open?path=<game path> opens the file in its tool, /record?name=<record> a TweakDB
+    // record in REDcode. Opening is all a link can do: the tool opens the game's file read-only, as Game Assets does.
+    vscode.window.registerUriHandler({
+      handleUri: (uri) => {
+        const q = new URLSearchParams(uri.query);
+        const path = (q.get('path') ?? '').slice(0, 500);
+        const name = (q.get('name') ?? '').slice(0, 300);
+        log.appendLine(`Link: ${uri.path} ${path || name || '(nothing named)'}`);
+        if (uri.path === '/open' && /^[A-Za-z0-9_.-]+(?:[\\/][^\\/\s<>"|?*]+)+\.[A-Za-z0-9_]{1,24}$/.test(path)) return void openPath(path);
+        if (uri.path === '/record' && /^[A-Za-z_][\w.]*$/.test(name)) return void openRecord(name);
+        void vscode.window.showWarningMessage('That EDGEdb link names no game file or record this version of the EDGEdb extension can open.');
+      },
+    }),
     vscode.window.registerWebviewViewProvider(SidePanel.viewType, side),
     vscode.commands.registerCommand('edgedb.search', searchCommand),
     // The same Search, drawn filled while a search is on, as Filter's funnel is (the owner's rule, 2026-12-28).

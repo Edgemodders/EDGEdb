@@ -26,6 +26,7 @@ How to keep it (the convention in every Edgemodders repo):
 
 ### Changed
 
+- A file's, scene's, sector's, quest phase's or record's page has **Open in VS Code** and **Open in EDGEkit**: with the EDGEdb extension there, the file opens in the EDGE tool that edits it (REDcode's sector or 3D view, EDGEmat, EDGEwave, ...).
 - The graphs' colours come from edgemods.ai's own palette: greens, cyans, yellows and blues, with the warm and cool colours next to them and softer versions of the core colours, in the database map, the heatmap, the Overview's explanation chart and the console's graph. No more pinks and purples. The original colours are kept in `api/palette.json` to switch back to.
 
 ### Fixed

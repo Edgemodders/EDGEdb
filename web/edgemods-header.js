@@ -32,3 +32,39 @@
     })
     .catch(function () { /* the copy stays */ });
 })();
+
+// Open in VS Code and Open in EDGEkit, on a file's, scene's, sector's, quest phase's or record's page on the website
+// (the owner, 2027-01-01: "open VSCode to the proper EDGEkit editor tab"). Each is a link the EDGEdb extension answers
+// (<editor>://edgemodders.edgedb/open?path=... or /record?name=...), opening the file in the EDGE tool made for it. In
+// VS Code's own tab this script is left out: the bridge adds Open in <tool> there.
+(function () {
+  'use strict';
+  var PATH = /^[A-Za-z0-9_.-]+(?:\\[^\\\s<>"|?*]+)+\.[A-Za-z0-9_]{1,24}$/;
+  var RECORD = /^[A-Za-z_][\w.]*\.[\w.]+$/;
+  function link(scheme, what, value, label, cls) {
+    var a = document.createElement('a');
+    a.className = 'btn ' + cls + ' sm edgedb-open';
+    a.href = scheme + '://edgemodders.edgedb/' + what + '?' + (what === 'open' ? 'path=' : 'name=') + encodeURIComponent(value);
+    a.textContent = label;
+    a.title = 'Opens it in the EDGE tool made for it, in ' + (scheme === 'edgekit' ? 'EDGEkit' : 'VS Code') + ' with the EDGEdb extension';
+    return a;
+  }
+  function add() {
+    var heads = document.querySelectorAll('.entity-head:not([data-edgedb-open])');
+    for (var i = 0; i < heads.length; i++) {
+      var head = heads[i];
+      var actions = head.querySelector('.entity-actions');
+      var sub = head.querySelector('.entity-sub');
+      if (!actions || !sub) continue;
+      head.setAttribute('data-edgedb-open', '1');
+      var text = sub.textContent.trim();
+      var what = PATH.test(text) ? 'open' : (location.hash.indexOf('#/record/') === 0 && RECORD.test(text) ? 'record' : null);
+      if (!what) continue;
+      var kit = link('edgekit', what, text, 'Open in EDGEkit', 'ghost');
+      actions.insertBefore(kit, actions.firstChild);
+      actions.insertBefore(link('vscode', what, text, 'Open in VS Code', 'btn-y'), kit);
+    }
+  }
+  var timer = 0;
+  new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(add, 150); }).observe(document.documentElement, { childList: true, subtree: true });
+})();

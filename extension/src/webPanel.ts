@@ -7,7 +7,7 @@ import * as fs from 'node:fs';
 import * as vscode from 'vscode';
 import { fileOf, titleOf, webPageHtml } from './core/index.js';
 import { client, log } from './host.js';
-import { openPath } from './opens.js';
+import { openPath, openRecord, openSummary, toolsFor } from './opens.js';
 
 const MAX_BODY = 64 * 1024;
 
@@ -77,6 +77,14 @@ export class WebPanels {
       this.open(m.page, typeof m.hash === 'string' ? m.hash : '');
     } else if (m.type === 'openPath' && typeof m.path === 'string') {
       await openPath(m.path);
+    } else if (m.type === 'openPathPick' && typeof m.path === 'string') {
+      await openPath(m.path, true);
+    } else if (m.type === 'openRecord' && typeof m.record === 'string') {
+      await openRecord(m.record);
+    } else if (m.type === 'tools' && typeof m.path === 'string' && typeof m.id === 'number') {
+      // The words of a page's Open button: the main tool's, as on a file's tab (opens.ts).
+      const s = openSummary(m.path);
+      void panel.webview.postMessage({ type: 'tools', id: m.id, main: s.main, others: s.others, missing: toolsFor(m.path).missing.length + (s.noRedcode ? 1 : 0) });
     } else if (m.type === 'json' && typeof m.path === 'string') {
       // A raw JSON link (Key JSON, Table JSON): the answer in an editor, as the website opens it in a tab.
       const answer = await client().raw(m.path);

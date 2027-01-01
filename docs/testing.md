@@ -13,6 +13,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 | [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Passed (EDGEweb's runs, 2027-01-01; steps 4, 5 and 9 again on 798095c) |
 | [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Passed (EDGEweb's run, 2027-01-01) |
 | [5. An assistant asks EDGEdb](#5-an-assistant-asks-edgedb) | DB5 | Partly run (EDGEweb's run, 2027-01-01): an assistant's own use of steps 4 to 6, and step 7's sign-in, are left |
+| [6. Open a page's file in its tool, in VS Code and from edgemods.ai](#6-open-a-pages-file-in-its-tool-in-vs-code-and-from-edgemodsai) | DB6c | Not run |
 
 ## 1. The extension against a PC's own API
 
@@ -109,3 +110,20 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 **Report:** the step that went otherwise, the assistant's answer as it came, and the **EDGEdb** output channel's lines.
 
 **Run:** partly, by EDGEweb's script on 2027-01-01 on 9dd9a07, with `EDGEDB_BROKER_DIR` at a scratch folder. Steps 1 to 3 as expected. Steps 4 to 6 asked of `dist/mcp.js` directly over stdio, with no assistant: `edgedb_file` named both textures and `metal_base_proxy.mt`, `edgedb_paths` gave one step, `edgedb_open` opened the mesh in REDcode's 3D view with both log lines; without `--url` the same through the broker. Before the search fix, `edgedb_paths` to the texture by its name answered "Several files are named..." with one path many times (the embedded copies, folded since). Step 7's last part as expected (with a sentence in front about a broker file left by a VS Code ended hard). Left: an assistant's own use of steps 4 to 6 (a Claude Code chat on the owner's sign-in) and step 7's sign-in, the owner's.
+
+## 6. Open a page's file in its tool, in VS Code and from edgemods.ai
+
+**Shows:** a file's page opening the file in the EDGE tool that edits it: **Open in <tool>** in VS Code's tab, and **Open in VS Code** or **Open in EDGEkit** on edgemods.ai (DB6c, [Open in a tool](open-in-tools.html)). **The owner's** (steps 4 to 7 use their edgemods.ai sign-in and their browser). **Time:** about 10 minutes.
+
+**Needs:** the EDGEdb and EDGEmods extensions from main (F5 from the EDGEmods folder, **EDGEmods + EDGEdb extensions**, or the VSIXes), signed in; REDcode with its game folder; steps 5 to 7 need edgemods.ai's EDGEdb updated with this change (DB6c), and EDGEkit with the same extensions for step 7.
+
+1. In VS Code, **Open the Explorer** (the browser button in EDGEdb's title bar), search `always_loaded`, open the world sector `always_loaded_0.streamingsector`. **Expect:** **Open in REDcode (sector view)** first in the buttons under the key.
+2. Press it. **Expect:** REDcode's sector view of it.
+3. Open a mesh's file page (search `prx8`, open `prx8.mesh`). **Expect:** **Open in REDcode (3D view)** and **Open In...**; Open In... lists EDGEmat too.
+4. Open a record's page (search `Preset_Katana`, a record). **Expect:** **Open in REDcode**, which opens REDcode's record page.
+5. On edgemods.ai, signed in, open **Database** and the same world sector. **Expect:** **Open in VS Code** and **Open in EDGEkit** first in its buttons.
+6. **Open in VS Code**. **Expect:** the browser asks to open VS Code; then REDcode's sector view of it in VS Code.
+7. **Open in EDGEkit**. **Expect:** the same in EDGEkit.
+8. **Look:** is it clear from the page which button opens the file and which opens the dossier? (Yes or no, and what to change.)
+
+**Report:** the step that went otherwise, and the **EDGEdb** output channel's lines (a link shows as "Link: /open ...").

@@ -131,8 +131,40 @@
       if (PATH.test(s)) a.dataset.vscodeContext = context(s);
     }
   }
+  // ---- Open in its tool, on a file's page ----
+  // A file, scene, sector or quest phase page names its game path under the title (.entity-sub), and a record page
+  // its record: an "Open in <tool>" button first in its actions, and "Open In..." when more tools open it (the owner,
+  // 2027-01-01: "jump from a file to the EDGE tool that edits it", as a click in REDcode's Game Assets does). The tool
+  // and its words come from the extension (opens.ts), so they match the file tab's button.
+  let asked = 0;
+  const answers = new Map();
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (m?.type === 'tools' && answers.has(m.id)) { answers.get(m.id)(m); answers.delete(m.id); }
+  });
+  const toolsOf = (path) => new Promise((resolve) => { const id = ++asked; answers.set(id, resolve); vscode.postMessage({ type: 'tools', id, path }); });
+  const button = (label, cls, onClick) => { const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${cls} sm edgedb-open`; b.textContent = label; b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); onClick(); }); return b; };
+  async function openButtons() {
+    for (const head of document.querySelectorAll('.entity-head:not([data-edgedb-open])')) {
+      const actions = head.querySelector('.entity-actions');
+      const sub = head.querySelector('.entity-sub');
+      if (!actions || !sub) continue;
+      head.dataset.edgedbOpen = '1';
+      const text = sub.textContent.trim();
+      if (PATH.test(text)) {
+        const t = await toolsOf(text);
+        const main = button(t.main || 'Open in its tool', 'btn-y', () => vscode.postMessage({ type: 'openPath', path: text }));
+        main.title = t.main ? `${t.main}: ${text}` : 'Opening a game file needs REDcode';
+        actions.prepend(main);
+        if (t.others > 0 || t.missing > 0) main.after(button('Open In...', 'ghost', () => vscode.postMessage({ type: 'openPathPick', path: text })));
+      } else if (location.hash.startsWith('#/record/') && /^[A-Za-z_][\w.]*\.[\w.]+$/.test(text)) {
+        actions.prepend(button('Open in REDcode', 'btn-y', () => vscode.postMessage({ type: 'openRecord', record: text })));
+      }
+    }
+  }
+
   let timer = 0;
-  const later = () => { clearTimeout(timer); timer = setTimeout(mark, 120); };
+  const later = () => { clearTimeout(timer); timer = setTimeout(() => { mark(); void openButtons(); }, 120); };
   new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener('DOMContentLoaded', later);
 })();
