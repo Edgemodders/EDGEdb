@@ -63,6 +63,17 @@ REDcode reads it from every installed extension, running or not. Records are rea
 | The game's version | EDGEdb answers for the stock 2.51 files (or 2.5, when picked); the tools open the player's own game through REDbridge. A file the player's game does not have is the tool's answer to give, and EDGEdb's tab says which build its row is from |
 | The MCP server (DB5) | A tool `edgedb_open` that hands the opening to VS Code through a link, as EDGEmods' `mods_install` does; the assistant opens nothing itself |
 
+## Names as links, in VS Code only (the owner's example, 2027-01-01)
+
+"These .mesh filenames could be links only in the EDGEdb extension and then open the REDcode 3D viewer or CR2W editor": the game paths the explorer's pages show (a file's **Known names**, the Uses and Used by lists, search results) become links when the page is in a VS Code tab, and stay plain text on the website.
+
+| Point | Proposed |
+|---|---|
+| Where | The web version's pages in editor tabs are DB5: the same files the site serves, with a small bridge loaded first that passes their `api/...` calls to the extension. The bridge also marks each game path it finds in the page (an element the explorer already draws a path in) as a link, only when the page runs in VS Code; on edgemods.ai nothing changes |
+| What a click does | The file's main tool, as above: for a `.mesh`, REDcode's 3D view (`openMesh`), or EDGEmat when the player picked it; for most other types REDcode's CR2W editor (`openFile`), read-only. A right-click or the link's small menu lists every tool that opens it (**Open In...**) |
+| EDGEdb's own file tab (DB4) | The same now: the file's name under the title is a link, and the tab's **Open in ...** buttons (above) |
+| The page's code | The team member's pages stay as they are: the bridge adds the links after a page draws, from the paths in the page, and hands a click to the extension as a message. The webview still talks to no address, and no pass enters it |
+
 ## On the website (later)
 
 edgemods.ai/edgedb/ could offer **Open in VS Code** on a file's page: a link `vscode://edgemodders.edgedb/open/<key>` that the extension handles by opening the file's tab, with the buttons above. It needs the extension installed, and the link handler is EDGEdb's (no `?` or `#` in it, as EDGEmods' links).
@@ -71,7 +82,8 @@ edgemods.ai/edgedb/ could offer **Open in VS Code** on a file's page: a link `vs
 
 | Slice | What | Its test |
 |---|---|---|
-| DB6a | `extension/src/core/opens.ts` (no VS Code: reads declarations and the fallback table, picks the tools for a game path), the file tab's buttons, the side bar's right-click, records through REDcode, the words for a missing tool | Automated, with stand-in extensions; EDGEweb's scripted run with REDcode and EDGEmat installed; the owner's look |
+| DB6a | `extension/src/core/opens.ts` (no VS Code: reads declarations and the fallback table, picks the tools for a game path), the file tab's buttons and its name as a link, the side bar's right-click, records through REDcode, the words for a missing tool |
+| DB5 with links | The web pages in tabs through the bridge (DB5), with the game paths in them as links to the tools (above) | Automated, with stand-in extensions; EDGEweb's scripted run with REDcode and EDGEmat installed; the owner's look |
 | DB6b | Requests to REDcode for `"files"` entries in the contract, and to each tool to declare (and take a string), once the owner agrees the shape | Each tool's own; EDGEdb drops each fallback row |
 | DB6c | The website's Open in VS Code link and the extension's link handler; `edgedb_open` in the MCP server | Automated; the owner opens a file from edgemods.ai |
 
