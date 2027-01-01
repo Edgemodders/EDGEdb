@@ -17,6 +17,7 @@ How to keep it (the convention in every Edgemodders repo):
 ### New
 
 - EDGEdb is on edgemods.ai at https://edgemods.ai/edgedb/, for the people EDGEmods lets in: the 2.51 database (recovery-v1) with its pages, signed in through EDGEmods.
+- EDGEdb's pages wear EDGEmods' header, as part of edgemods.ai: the EDGEmods logo, its Browse, New, Reviews, Browser Deck, Editor, Add a mod and Database links, and Account.
 - The database map and every file-type family's view are worked out when EDGEdb starts, so they open at once, not after half a minute.
 - The EDGEdb API: read-only answers about the game files (names, references both ways, stored copies, explanations of missing files, scenes, quests, world sectors, imported structures, one search box across all of them), with the original's routes and answers. Every session is read-only, every question times out, there is a rate limit per person, errors tell a visitor nothing internal, and the SQL console is for admins.
 - Searching is fast on the full database: indexes for the words searched (`api/sql/search-indexes.sql`, added after a load), and the overview's counts ready when the API starts. The search box asks for one word of 3 letters or more.

@@ -173,7 +173,9 @@ http {
       assert.equal(r.status, 200, path);
       assert.match(r.headers.get('content-type'), /^text\/html/, path);
       assert.match(r.headers.get('content-security-policy'), /script-src 'self'/, path);
-      assert.doesNotMatch(r.body, /(?:src|href)="\/(?!\/)/, `${path}: no address from the site's top, which would leave /edgedb/`);
+      // EDGEmods' header row links EDGEmods' pages from the site's top on purpose; nothing else may leave /edgedb/.
+      const body = r.body.replace(/<div class="bar edgemods-bar">[\s\S]*?<\/div><\/div>/, '');
+      assert.doesNotMatch(body, /(?:src|href)="\/(?!\/)/, `${path}: no address from the site's top, which would leave /edgedb/`);
     }
     assert.equal(reached.at(-1).url, '/console');
     const js = await get('/edgedb/graph.js', cookie);

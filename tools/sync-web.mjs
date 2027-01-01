@@ -24,6 +24,34 @@ const OURS = [
     '.hero-title .edb { color: var(--yellow); }\n.hero-title .edge { color: var(--fg); }',
     'EDGE in the page\'s white: site.css colours every span in a heading yellow'],
 ];
+
+/**
+ * EDGEmods' own header row, in place of the EDGEmodders one their pages carry: the EDGEdb pages are part of
+ * edgemods.ai (the owner, 2027-01-01). EDGEmods' main links, as its pages' header has them (packages/server's
+ * layout.ts), Database marked as this page, and the account. Root addresses on purpose: they are EDGEmods' pages.
+ * Its look is tools/edgemods-bar.css, copied beside the pages and linked here, as the console page links no stylesheet.
+ */
+const EDGEMODS_BAR = `<link rel="stylesheet" href="edgemods-bar.css">
+<div class="bar edgemods-bar"><div class="wrap">
+  <a class="edgemods-logo" href="/"><span class="dot"></span>EDGE<span class="mods">mods</span></a>
+  <nav aria-label="EDGEmods">
+    <a href="/mods">Browse</a>
+    <a href="/mods?sort=new">New</a>
+    <a href="/reviews">Reviews</a>
+    <a href="/deck">Browser Deck</a>
+    <a href="/editor">Editor</a>
+    <a href="/publish">Add a mod</a>
+    <a href="./" aria-current="page">Database</a>
+  </nav>
+  <a class="edgemods-account" href="/me">Account</a>
+</div></div>`;
+const THEIR_BAR = /<div class="bar"><div class="wrap">\s*<span><span class="dot"><\/span><b>EDGEMODDERS<\/b>[^<]*<\/span>\s*<nav aria-label="Primary navigation">[\s\S]*?<\/nav>\s*<\/div><\/div>/g;
+/** Every page's header row becomes EDGEmods'; a page without theirs stops the copy. */
+const header = (page, html) => {
+  const found = html.match(THEIR_BAR)?.length ?? 0;
+  if (found !== 1) throw new Error(`sync-web: ${page} has ${found} EDGEmodders header rows; update THEIR_BAR`);
+  return html.replace(THEIR_BAR, EDGEMODS_BAR);
+};
 const applied = new Set();
 const ours = (file, text) => {
   for (const [name, theirs, mine, why] of OURS) {
@@ -65,6 +93,7 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
   for (const page of pages) {
     let html = relative(readFileSync(join(pg, page), 'utf8'));
     html = html.replace(/<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '');
+    html = header(page, html);
     let n = 0;
     html = html.replace(/<script>([\s\S]*?)<\/script>/g, (_all, code) => {
       const name = `${page.replace(/\.html$/, '')}.inline${n ? `-${n}` : ''}.js`;
@@ -79,6 +108,8 @@ if (!from || !existsSync(join(from, 'pg', 'explorer.html'))) {
   for (const f of styles) writeFileSync(join(web, f), ours(f, relative(readFileSync(join(pg, f), 'utf8'))));
   const icon = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'assets', 'brand', 'icon.png');
   if (existsSync(icon)) copyFileSync(icon, join(web, 'icon.png'));
+  // The header row's look, ours (EDGEMODS_BAR links it).
+  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), 'edgemods-bar.css'), join(web, 'edgemods-bar.css'));
   const missed = OURS.filter(([, , , why]) => !applied.has(why));
   if (missed.length) throw new Error(`sync-web: no file for ${missed.map(([name]) => name).join(', ')} in OURS`);
   console.log(`web/: ${pages.length} pages, ${scripts.length} scripts, ${styles.length} stylesheets from ${pg}, ${OURS.length} edits of ours`);

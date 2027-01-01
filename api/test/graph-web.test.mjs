@@ -108,7 +108,13 @@ describe('the pages', { skip }, () => {
       assert.match(html, new RegExp(`<title>[^<]*${title.source}`), path);
       assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/, `${path}: every script is a file`);
       assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/, `${path}: no calls to Google`);
-      assert.doesNotMatch(html, /(?:src|href)="\/(?!\/)/, `${path}: addresses are relative, so the pages work under /edgedb/`);
+      // EDGEmods' header row links EDGEmods' own pages from the site's top, on purpose; every other address is relative.
+      const bar = /<div class="bar edgemods-bar">[\s\S]*?<\/div><\/div>/.exec(html)?.[0] ?? '';
+      assert.ok(bar, `${path}: EDGEmods' header row, not EDGEmodders' (the owner, 2027-01-01)`);
+      assert.match(bar, /EDGE<span class="mods">mods<\/span>/);
+      assert.match(bar, /<a href="\.\/" aria-current="page">Database<\/a>/);
+      assert.doesNotMatch(html, /EDGEMODDERS<\/b> \/ CYBERPUNK 2077/, `${path}: no EDGEmodders header row left`);
+      assert.doesNotMatch(html.replace(bar, ''), /(?:src|href)="\/(?!\/)/, `${path}: addresses are relative, so the pages work under /edgedb/`);
     }
   });
 
