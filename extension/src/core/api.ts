@@ -1,0 +1,134 @@
+// The EDGEdb API on edgemods.ai (api/, docs/api.md), as the extension and its MCP server call it. On the server the
+// API sits behind nginx's sign-in check: a call carries EDGEmods' EDGEdb-only pass as `Authorization: Bearer edb_...`
+// (docs/design.md, "Signing in"). A call first goes with the pass VS Code already has, or none; a 401 asks for a sign-in
+// once and tries again. A PC's own API, run with EDGEDB_LOCAL_ADMIN, needs no pass at all.
+
+export class EdgedbError extends Error {
+  constructor(readonly status: number, message: string, readonly signIn = false) {
+    super(message);
+  }
+}
+
+export interface ClientOptions {
+  /** EDGEdb's address, such as https://edgemods.ai/edgedb, or a PC's own API. */
+  base: string;
+  /** The pass VS Code has now, without asking the player; undefined when there is none. */
+  pass?: () => Promise<string | undefined>;
+  /** Asks the player to sign in (VS Code's prompt); the new pass, or undefined if they did not. */
+  signIn?: () => Promise<string | undefined>;
+  fetch?: typeof fetch;
+}
+
+export interface SearchSection {
+  section: string;
+  rows: Record<string, unknown>[];
+  more?: boolean;
+  unavailable?: boolean;
+}
+
+export interface SearchAnswer {
+  q: string;
+  catalog: string;
+  tokens: string[];
+  sections: SearchSection[];
+}
+
+export interface Neighbour {
+  k: string;
+  name: string;
+  ext: string;
+  family: string;
+  links: number;
+  loads: number;
+  embeds: number;
+  container: number;
+  other: number;
+}
+
+export interface NeighbourSide {
+  links: number;
+  others: number;
+  loads: number;
+  embeds: number;
+  container: number;
+  other: number;
+  top: Neighbour[];
+}
+
+/** /api/graph/file/<key>: one file in a few words, with its references both ways. */
+export interface FileAnswer {
+  catalog: string;
+  key: string;
+  name: string;
+  names: number;
+  ext: string;
+  family: string;
+  kind: string | null;
+  copies: number;
+  storedBytes: number;
+  classification: { review: string; kind: string | null; dataType: string | null; explanation: string | null; closed: boolean } | null;
+  out: NeighbourSide;
+  in: NeighbourSide;
+}
+
+/** /api/key/<key>: every block the database has about one key, as rows (the raw values). */
+export interface KeyAnswer {
+  key: string;
+  catalog: string;
+  sections: SearchSection[];
+}
+
+/** The address of EDGEdb under an EDGEmods site: https://edgemods.ai -> https://edgemods.ai/edgedb. */
+export function edgedbBase(site: string): string {
+  const u = new URL(site);
+  return `${u.origin}${u.pathname.replace(/\/+$/, '')}/edgedb`;
+}
+
+export class EdgedbClient {
+  private readonly fetchFn: typeof fetch;
+
+  constructor(private readonly o: ClientOptions) {
+    this.fetchFn = o.fetch ?? globalThis.fetch;
+  }
+
+  get base(): string {
+    return this.o.base.replace(/\/+$/, '');
+  }
+
+  /** A GET on the API; `path` starts with /api/. */
+  async get<T>(path: string): Promise<T> {
+    const go = async (pass: string | undefined) => {
+      try {
+        return await this.fetchFn(`${this.base}${path}`, {
+          headers: { accept: 'application/json', ...(pass ? { authorization: `Bearer ${pass}` } : {}) },
+        });
+      } catch {
+        throw new EdgedbError(0, `${new URL(this.base).host} did not answer. Check your connection.`);
+      }
+    };
+    let pass = await this.o.pass?.().catch(() => undefined);
+    let res = await go(pass);
+    if (res.status === 401) {
+      pass = await this.o.signIn?.();
+      if (!pass) throw new EdgedbError(401, 'Sign in to EDGEmods to use EDGEdb.', true);
+      res = await go(pass);
+    }
+    const data = (await res.json().catch(() => undefined)) as { error?: string } | undefined;
+    if (res.status === 401) throw new EdgedbError(401, 'Sign in to EDGEmods to use EDGEdb.', true);
+    if (res.status === 403) throw new EdgedbError(403, data?.error ?? 'EDGEdb is not open to this account yet.');
+    if (!res.ok) throw new EdgedbError(res.status, data?.error ?? `EDGEdb answered HTTP ${res.status}.`);
+    return data as T;
+  }
+
+  search(q: string, per = 15): Promise<SearchAnswer> {
+    return this.get(`/api/search?q=${encodeURIComponent(q)}&per=${per}`);
+  }
+
+  file(key: string): Promise<FileAnswer> {
+    return this.get(`/api/graph/file/${encodeURIComponent(key)}`);
+  }
+
+  key(key: string): Promise<KeyAnswer> {
+    return this.get(`/api/key/${encodeURIComponent(key)}`);
+  }
+}

@@ -27,6 +27,10 @@ nav:
     url: /design.html
   - title: API
     url: /api.html
+  - title: Extension
+    url: /extension.html
+  - title: Hand tests
+    url: /testing.html
   - title: Install on the server
     url: /install-database.html
   - title: Dev setup

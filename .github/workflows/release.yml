@@ -1,0 +1,134 @@
+# The EDGEdb extension's release (docs/design.md, "The extension"), started by hand from the Actions tab. EDGEfx's
+# release.yml is the model; EDGEdb has no Nexus page (the owner, 2027-01-01) and no native parts, so one .vsix for
+# every platform.
+#
+# Without "Make a release" it only checks and builds: the tests, the .vsix as an artifact. With it, from main only:
+#   - stops first if extension/CHANGELOG.md has no section for the version (tools/release-notes.mjs), or if the
+#     README's status line or badge does not name it (tools/release/readme-check.mjs, REDnode's, as it is);
+#   - publishes the .vsix to the VS Code Marketplace (VSCE_PAT) and Open VSX (OVSX_PAT), each tried even when the
+#     other failed;
+#   - makes the GitHub release and its tag v<version> on this commit, with the .vsix and the changelog's section.
+#
+# The tokens are Edgemodders organisation secrets, shared with the other tools' workflows; if they are limited to
+# selected repos, EDGEdb must be added to them (Organisation settings > Secrets and variables > Actions).
+#
+# Release gate: only with the owner's go for that version, after every hand test of the changes since the last
+# release has passed (docs/testing.md). Untested or failed means no release.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Make a release (publishes to the Marketplace and Open VSX, and tags this commit v<version>). Only with the owner's go, after every hand test has passed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# One release at a time.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: edgedb-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      RELEASE: ${{ inputs.release == true }}
+      EDGEDB_TEST_ADMIN_URL: postgresql://postgres:edgedb-ci@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: The version
+        run: |
+          version=$(node -p "require('./extension/package.json').version")
+          if [ "${RELEASE}" = "true" ]; then
+            if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+              echo "::error::Releases are made from main, not ${GITHUB_REF_NAME}"
+              exit 1
+            fi
+            if git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null; then
+              echo "::error::v${version} is released already: raise the version in extension/package.json"
+              exit 1
+            fi
+          fi
+          { echo "VERSION=${version}"; echo "VSIX=${GITHUB_WORKSPACE}/extension/dist/edgedb-${version}.vsix"; } >> "$GITHUB_ENV"
+
+      # Before anything is built or published: no changelog section for the version stops a release here.
+      - name: Release notes from extension/CHANGELOG.md
+        if: env.RELEASE == 'true'
+        run: node tools/release-notes.mjs "${VERSION}" --out "${RUNNER_TEMP}/notes.md"
+
+      # Before anything is built or published: a README that does not name the version stops a release here.
+      - name: The README says this release
+        if: env.RELEASE == 'true'
+        run: node tools/release/readme-check.mjs --version "${VERSION}"
+
+      - run: npm ci
+      - run: npm test -w api
+      - run: npm test -w extension
+
+      # vsce packages the folder it runs in; the workspace's tools are in the top node_modules.
+      - name: Package
+        id: package
+        working-directory: extension
+        run: |
+          mkdir -p dist
+          ../node_modules/.bin/vsce package --no-dependencies --out "${VSIX}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: edgedb-${{ env.VERSION }}
+          path: extension/dist/edgedb-${{ env.VERSION }}.vsix
+          if-no-files-found: error
+
+      - name: VS Code Marketplace
+        if: env.RELEASE == 'true'
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        # --skip-duplicate: a re-run of a release that got partway does not fail on what is already out.
+        run: node_modules/.bin/vsce publish --packagePath "${VSIX}" --skip-duplicate
+
+      # Each registry is tried even when the other failed; the run still fails if either did.
+      - name: Open VSX
+        if: env.RELEASE == 'true' && !cancelled() && steps.package.outcome == 'success'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -z "${OVSX_PAT}" ]; then
+            echo "::warning::OVSX_PAT is not set; not published to Open VSX"
+            exit 0
+          fi
+          node_modules/.bin/ovsx publish "${VSIX}" --pat "${OVSX_PAT}" --skip-duplicate
+
+      # Makes the tag too (--target: this commit).
+      - name: GitHub release
+        if: env.RELEASE == 'true' && !cancelled() && steps.package.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "Release v${VERSION} already exists; adding the file if it is missing"
+            gh release upload "v${VERSION}" "${VSIX}" --clobber
+            exit 0
+          fi
+          gh release create "v${VERSION}" "${VSIX}" --target "${GITHUB_SHA}" --title "EDGEdb ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md"

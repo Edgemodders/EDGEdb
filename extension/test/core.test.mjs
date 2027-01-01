@@ -1,0 +1,133 @@
+// The extension's core (src/core): the client against the real API on the sample database (api/test/fixture.sql:
+// 1001 .ent -> 1002 .app -> 1003 .mesh, and 1002 -> 1009, a missing file with an explanation), the sign-in's retry
+// against a stand-in, and the side bar's Search and Filter words. No VS Code here.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { after, before, describe, test } from 'node:test';
+import core from '../dist/core.js';
+import { skip, start } from '../../api/test/helpers.mjs';
+
+const { EdgedbClient, EdgedbError, edgedbBase, fileType, fileWords, groups, shown } = core;
+
+describe('against the real API on the sample database', { skip }, () => {
+  let t;
+  let c;
+  before(async () => {
+    t = await start();
+    c = new EdgedbClient({ base: t.base });
+  });
+  after(() => t?.close());
+
+  test('a search in groups and plain words; a file row opens by its key', async () => {
+    const g = groups((await c.search('vendor test')).sections);
+    const files = g.find((x) => x.section === 'names');
+    assert.equal(files.label, 'Files');
+    // In the API's order: the whole phrase first, then by name (.app before .ent).
+    assert.deepEqual(files.rows.map((r) => r.key), ['depot:1002', 'depot:1001']);
+    assert.equal(files.rows[1].title, 'vendor_test.ent');
+    assert.equal(files.rows[1].detail, 'an entity template in base\\edgedb\\test');
+    assert.equal(files.rows[0].detail, 'appearances in base\\edgedb\\test');
+    assert.ok(g.every((x) => x.rows.length || x.unavailable), 'empty groups are left out');
+  });
+
+  test("a file's tab in words: what it is, where, what it uses and what uses it", async () => {
+    const w = fileWords(await c.file('depot:1002'), 'depot:1002');
+    assert.equal(w.title, 'vendor_test.app');
+    assert.match(w.facts[0], /^appearances, in base\\edgedb\\test$/);
+    assert.match(w.facts.join(' '), /Stored once/);
+    assert.deepEqual(w.uses.map((r) => r.key), ['depot:1003', 'depot:1009']);
+    assert.equal(w.uses[0].detail, 'a 3D model (mesh)');
+    assert.equal(w.uses[1].title, 'depot:1009', 'a file with no name shows its key');
+    assert.deepEqual(w.usedBy.map((r) => r.key), ['depot:1001']);
+    const missing = fileWords(await c.file('depot:1009'), 'depot:1009');
+    assert.match(missing.facts.join(' '), /not stored|Not stored/);
+    assert.match(missing.explanation, /facial animation/);
+    const raw = await c.key('depot:1002');
+    assert.ok(raw.sections.some((s) => s.section === 'edges_out'), 'the raw values come with it');
+  });
+
+  test('a mistake in words: too short a search, a key EDGEdb does not know', async () => {
+    await assert.rejects(c.search('ab'), (err) => err instanceof EdgedbError && err.status === 400 && /3 letters/.test(err.message));
+    await assert.rejects(c.file('depot:999999'), (err) => err instanceof EdgedbError && err.status === 404);
+    assert.match(fileWords(null, 'depot:999999').facts[0], /knows nothing/);
+  });
+});
+
+describe('signing in when EDGEdb asks for it', () => {
+  let server;
+  let base;
+  const seen = [];
+  before(async () => {
+    server = http.createServer((req, res) => {
+      seen.push(req.headers.authorization ?? '');
+      if (req.headers.authorization === 'Bearer edb_refused') return res.writeHead(403, { 'content-type': 'application/json' }).end('{"error":"EDGEdb is not open to this account yet."}');
+      if (req.headers.authorization !== 'Bearer edb_good') return res.writeHead(401, { 'content-type': 'application/json' }).end('{"error":"Sign in to EDGEmods to use EDGEdb."}');
+      res.writeHead(200, { 'content-type': 'application/json' }).end('{"q":"x","catalog":"stock251","tokens":[],"sections":[]}');
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+  after(() => new Promise((r) => server.close(r)));
+
+  test('no pass yet: one sign-in, then the same question again with the pass', async () => {
+    seen.length = 0;
+    let asked = 0;
+    const c = new EdgedbClient({ base, pass: async () => undefined, signIn: async () => { asked++; return 'edb_good'; } });
+    assert.deepEqual((await c.search('katana')).sections, []);
+    assert.equal(asked, 1);
+    assert.deepEqual(seen, ['', 'Bearer edb_good']);
+  });
+
+  test('a pass already held goes first and asks nobody', async () => {
+    seen.length = 0;
+    const c = new EdgedbClient({ base, pass: async () => 'edb_good', signIn: async () => assert.fail('no sign-in needed') });
+    await c.search('katana');
+    assert.deepEqual(seen, ['Bearer edb_good']);
+  });
+
+  test('a sign-in that does not happen, and an account EDGEdb is not open to, say so in words', async () => {
+    const none = new EdgedbClient({ base, pass: async () => undefined, signIn: async () => undefined });
+    await assert.rejects(none.search('katana'), (err) => err.signIn === true && /Sign in to EDGEmods/.test(err.message));
+    const refused = new EdgedbClient({ base, pass: async () => 'edb_refused' });
+    await assert.rejects(refused.search('katana'), (err) => err.status === 403 && /not open to this account/.test(err.message));
+    const gone = new EdgedbClient({ base: 'http://127.0.0.1:1' });
+    await assert.rejects(gone.search('katana'), (err) => err.status === 0 && /did not answer/.test(err.message));
+  });
+});
+
+describe("the side bar's Search and Filter, and the words", () => {
+  const results = groups([
+    { section: 'names', rows: [{ k: 'depot:1', name: 'base\\weapons\\katana.mesh' }, { k: 'depot:2', name: 'base\\weapons\\katana.app' }] },
+    { section: 'records', rows: [{ k: '7', kind: 'Item', name: 'Items.Preset_Katana' }] },
+    { section: 'scenes', rows: [] },
+  ]);
+
+  test('nothing yet, a search, a filter, and an empty list that says which emptied it', () => {
+    assert.match(shown({}).empty, /^Search EDGEdb/);
+    assert.equal(shown({}).line, '');
+    const s = shown({ search: 'katana', results });
+    assert.equal(s.line, 'Search: "katana"');
+    assert.deepEqual(s.count, { shown: 3, total: 3 });
+    assert.equal(s.empty, undefined);
+    const f = shown({ search: 'katana', results, filter: 'mesh' });
+    assert.equal(f.line, 'Search: "katana" · Filter: "mesh"');
+    assert.deepEqual(f.groups.map((g) => g.rows.map((r) => r.title)), [['katana.mesh']]);
+    assert.deepEqual(f.count, { shown: 1, total: 3 });
+    assert.match(shown({ search: 'katana', results, filter: 'zzzz' }).empty, /The Filter "zzzz" hides every result/);
+    assert.match(shown({ search: 'zzzz', results: [] }).empty, /Nothing in EDGEdb matches the Search "zzzz"/);
+  });
+
+  test('every Filter word must be there, in the name or in what it is', () => {
+    assert.equal(shown({ search: 'k', results, filter: 'katana 3d' }).count.shown, 1);
+    assert.equal(shown({ search: 'k', results, filter: 'TWEAKDB item' }).count.shown, 1);
+  });
+
+  test("EDGEdb's address under a site, and file types in words", () => {
+    assert.equal(edgedbBase('https://edgemods.ai'), 'https://edgemods.ai/edgedb');
+    assert.equal(edgedbBase('https://edgemods.ai/'), 'https://edgemods.ai/edgedb');
+    assert.equal(edgedbBase('http://localhost:8800'), 'http://localhost:8800/edgedb');
+    assert.equal(fileType('mesh'), 'a 3D model (mesh)');
+    assert.equal(fileType('.XBM'), 'a texture');
+    assert.equal(fileType('zzz'), 'a .zzz file');
+  });
+});

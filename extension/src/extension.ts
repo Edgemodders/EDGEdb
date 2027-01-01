@@ -1,0 +1,118 @@
+// The EDGEdb extension (docs/design.md, "The extension"; DB4): the side bar's Search and Filter over EDGEdb's one
+// search box, and a file's tab in plain words. It signs in through the EDGEmods extension: VS Code asks the player
+// once, and EDGEmods hands EDGEdb a 15-minute pass that works only for EDGEdb (host.ts). The calls go to
+// edgemods.ai/edgedb, or to the address in `edgedb.url`.
+
+import * as vscode from 'vscode';
+import { EdgedbError, groups, shown, type ViewState } from './core/index.js';
+import { FilePanels } from './filePanel.js';
+import { client, log, pass, sayError } from './host.js';
+import { SidePanel } from './sidePanel.js';
+
+const STATE = 'edgedb.view';
+
+export function activate(context: vscode.ExtensionContext) {
+  // The Search and the Filter are kept when VS Code restarts (every tool's rule); the results are asked for again.
+  const saved = context.globalState.get<{ search?: string; filter?: string }>(STATE) ?? {};
+  const state: ViewState = { search: saved.search, filter: saved.filter };
+  let busy = '';
+  const files = new FilePanels(context);
+  const side = new SidePanel(context, {
+    search: (q) => runSearch(q),
+    filter: (f) => setFilter(f),
+    clearSearch: () => clearSearch(),
+    clearFilter: () => setFilter(undefined),
+    open: (key) => files.open(key),
+    signIn: () => signIn(),
+  });
+
+  const update = () => {
+    void vscode.commands.executeCommand('setContext', 'edgedb.searchOn', !!state.search);
+    void vscode.commands.executeCommand('setContext', 'edgedb.filterOn', !!state.filter);
+    void context.globalState.update(STATE, { search: state.search, filter: state.filter });
+    side.draw(state, shown(state), busy);
+  };
+
+  async function runSearch(q: string | undefined) {
+    const words = q?.trim();
+    if (!words) return clearSearch();
+    state.search = words;
+    busy = 'Searching...';
+    side.say('');
+    update();
+    try {
+      const answer = await client().search(words);
+      state.results = groups(answer.sections);
+    } catch (err) {
+      state.results = [];
+      side.say(sayError(err), err instanceof EdgedbError && err.signIn);
+    }
+    busy = '';
+    update();
+  }
+
+  function clearSearch() {
+    state.search = undefined;
+    state.results = undefined;
+    side.say('');
+    update();
+  }
+
+  function setFilter(f: string | undefined) {
+    state.filter = f?.trim() || undefined;
+    update();
+  }
+
+  async function signIn() {
+    if (await pass(true)) {
+      side.say('');
+      if (state.search) await runSearch(state.search);
+    }
+  }
+
+  async function searchCommand() {
+    const q = await vscode.window.showInputBox({
+      title: 'EDGEdb: Search',
+      prompt: 'Files, TweakDB records, labels, scenes, quests, world sectors, materials: a word of 3 letters or more',
+      value: state.search ?? '',
+    });
+    if (q !== undefined) await runSearch(q);
+  }
+
+  function filterCommand() {
+    const box = vscode.window.createInputBox();
+    box.title = 'EDGEdb: Filter';
+    box.prompt = 'Narrows what the view shows, as you type: every word, in a name or what it is';
+    box.value = state.filter ?? '';
+    // As you type; closing the box keeps what you typed (every tool's rule).
+    box.onDidChangeValue((v) => setFilter(v));
+    box.onDidAccept(() => box.hide());
+    box.onDidHide(() => box.dispose());
+    box.show();
+  }
+
+  context.subscriptions.push(
+    log,
+    vscode.window.registerWebviewViewProvider(SidePanel.viewType, side),
+    vscode.commands.registerCommand('edgedb.search', searchCommand),
+    // The same Search, drawn filled while a search is on, as Filter's funnel is (the owner's rule, 2026-12-28).
+    vscode.commands.registerCommand('edgedb.searchChange', searchCommand),
+    vscode.commands.registerCommand('edgedb.clearSearch', clearSearch),
+    vscode.commands.registerCommand('edgedb.filter', filterCommand),
+    vscode.commands.registerCommand('edgedb.filterChange', filterCommand),
+    vscode.commands.registerCommand('edgedb.clearFilter', () => setFilter(undefined)),
+    vscode.commands.registerCommand('edgedb.signIn', signIn),
+    vscode.commands.registerCommand('edgedb.openKey', async (key?: string) => {
+      const k = typeof key === 'string' ? key : await vscode.window.showInputBox({ title: 'EDGEdb: Open a file', prompt: "A file's key, such as depot:1234567890", placeHolder: 'depot:...' });
+      if (k?.trim()) files.open(k.trim());
+    }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if ((e.affectsConfiguration('edgedb.url') || e.affectsConfiguration('edgemods.site')) && state.search) void runSearch(state.search);
+    }),
+  );
+  update();
+  if (state.search) void runSearch(state.search);
+  return { apiVersion: 1 };
+}
+
+export function deactivate() {}

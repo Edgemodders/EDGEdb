@@ -65,7 +65,9 @@ One sign-in for the website, the EDGEmods extension and EDGEdb.
 
 EDGEmods gains a small endpoint that issues the pass and one that answers nginx's check; its extension's Accounts-menu session gains the pass when EDGEdb asks. EDGEdb holds no accounts and no passwords.
 
-## The extension (Proposed)
+## The extension (DB4 started 2027-01-01)
+
+**Decided by the owner, 2027-01-01:** build it as below, DB4 first ("Yes, start DB4"); its releases go to the Marketplace and Open VSX, with no Nexus page at first. The rest of the table stays as proposed until the owner has used it.
 
 The owner, 2027-01-01: an EDGEdb extension that runs in VS Code like the other EDGE tools, with the same scaffolding, branding and release workflow, calling the API on edgemods.ai for its lookups and showing the same visualizations as the web version. It replaces the team member's small `clients/edgedatabase` (one search command, a side panel and an API address setting), and keeps what it did.
 
@@ -91,7 +93,19 @@ The owner, 2027-01-01: an EDGEdb extension that runs in VS Code like the other E
 | Open | Whose |
 |---|---|
 | How the MCP server, a separate process, gets a pass that lasts only 15 minutes. Proposed: the extension answers a local address with a fresh pass for a token it gave the server when it started it; outside VS Code the server says to open VS Code | DB5, with the owner |
-| A Nexus page as well as the Marketplace and Open VSX. Proposed: not at first; EDGEdb is for modders in VS Code | The owner |
+| A Nexus page as well as the Marketplace and Open VSX. **Decided 2027-01-01: not at first** (the owner) | Settled |
+
+## DB4 built (2027-01-01)
+
+`extension/`, as in "The extension" above; the details in [Extension](extension.html).
+
+| Point | Settled while building |
+|---|---|
+| Where it asks | `<edgemods.site>/edgedb`, so the EDGEmods extension's site and EDGEdb's always match; `edgedb.url` overrides it (a PC's own API, which needs no pass) |
+| The pass | A call goes with the pass VS Code already has (asked silently), or none; only a 401 brings VS Code's prompt, once, then the same call again. So a PC's own API works with no sign-in, and a player is asked only when EDGEdb needs it |
+| A file's tab | `/api/graph/file/<key>` for the words (it names each neighbour) and `/api/key/<key>` for the raw values; a key EDGEdb does not know says so instead of failing |
+| The words | `src/core/words.ts`: each search section's label, a row's title and what it is (a file type in words from its extension, such as "a 3D model (mesh)"), a file's facts. The MCP server (DB5) will share them |
+| Not in DB4 | The web pages in tabs and the MCP server (DB5); a Nexus page (the owner: not at first) |
 
 ## DB1 built (2026-12-24)
 

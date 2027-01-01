@@ -39,3 +39,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test -w api
+      # The VS Code extension's core against the same API on the sample database, and its package.
+      - run: npm test -w extension
+      - run: npm run package -w extension

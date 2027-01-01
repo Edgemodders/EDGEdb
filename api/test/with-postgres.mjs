@@ -2,7 +2,7 @@
 // service), or else a throwaway postgres:18 container in Docker, removed afterwards. Without either, the database
 // tests skip and the rest still run.
 //
-//   node test/with-postgres.mjs
+//   node test/with-postgres.mjs [test files]      (default test/*.test.mjs; the extension passes its own)
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
@@ -31,7 +31,8 @@ if (!env.EDGEDB_TEST_ADMIN_URL) {
   }
 }
 
-const run = spawn(process.execPath, ['--test', 'test/*.test.mjs'], { stdio: 'inherit', env, shell: false });
+const files = process.argv.slice(2);
+const run = spawn(process.execPath, ['--test', ...(files.length ? files : ['test/*.test.mjs'])], { stdio: 'inherit', env, shell: false });
 const code = await new Promise((r) => run.on('exit', r));
 if (container) spawnSync('docker', ['rm', '-f', container], { stdio: 'ignore' });
 process.exit(code ?? 1);

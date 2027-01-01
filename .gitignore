@@ -4,6 +4,9 @@ dist/
 coverage/
 *.vsix
 *.tsbuildinfo
+# The extension's build copies its icons from tools/brand and docs/assets, and writes its notices
+extension/images/
+extension/ThirdPartyNotices.txt
 
 # Settings and secrets: never in git
 .env

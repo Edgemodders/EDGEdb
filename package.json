@@ -1,10 +1,11 @@
 {
   "name": "edgedb",
   "private": true,
-  "description": "EDGEdb: a read-only database of the shipped Cyberpunk 2077 game files, its API and (later) its VS Code extension.",
+  "description": "EDGEdb: a read-only database of the shipped Cyberpunk 2077 game files, its API and its VS Code extension.",
   "license": "MIT",
   "workspaces": [
-    "api"
+    "api",
+    "extension"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
