@@ -109,7 +109,18 @@ With the owner's go (after DB6a): the website's pages in a VS Code tab through t
 | One tab | A page's link to another page opens it in the same tab, so the tab moves between pages as on the website; `#/` routes stay in the page |
 | The bridge's reach | Only `api/...` and `health` calls are passed on; anything else a page asks gets 404 in the page. A raw JSON link opens the answer in an editor; an outside link goes through VS Code's own prompt |
 | Links | A game path shown as plain text (a folder with backslashes and a typed file name) becomes a link; a bare file name is not marked, as a name alone may be several files (looking it up is for later) |
-| Left | The MCP server with **Connect an Assistant**, and how its separate process gets a pass (the open point above) |
+| Left | The MCP server with **Connect an Assistant**, and how its separate process gets a pass (the open point above). **Built the same day**, below |
+
+## DB5, second half built (2027-01-01)
+
+The owner: "Oh right, yes, please build it" (the MCP server, with the pass as proposed above). Details in [Extension](extension.html), "Assistants".
+
+| Point | Settled while building |
+|---|---|
+| The pass | Not handed to the server at all: the server asks the extension to do each call (the **broker**), and the extension adds the pass. Safer than lending a pass, and the same route serves `edgedb_open` and, later, tools that need the player's yes in VS Code |
+| The broker | A local HTTP server on 127.0.0.1, a random port and a 32-byte token new at each start, in `%APPDATA%\Edgemodders\edgedb\broker.json` (the user's own folder). It refuses a wrong token, a request with an Origin (a web page) and any Host but 127.0.0.1. Several VS Code windows: the last one started answers, and a closing window removes the file only if it is still its own (another writes its own back within 30 s) |
+| Tools | Read-only, with EDGEdb's text fenced as data; a file by its key or its game path (a path is looked up; a bare name that is several files says so and lists them); `edgedb_open` only asks VS Code |
+| Left | The same broker for EDGEmods' server, so an assistant can publish under the player's sign-in with their yes in VS Code (the owner, 2027-01-01; EDGEmods' design) |
 
 ## DB4 built (2027-01-01)
 

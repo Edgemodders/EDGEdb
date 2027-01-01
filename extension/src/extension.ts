@@ -10,6 +10,7 @@ import { client, log, pass, sayError } from './host.js';
 import { openPath, openRecord, pathArg, recordArg } from './opens.js';
 import { SidePanel } from './sidePanel.js';
 import { WebPanels } from './webPanel.js';
+import { connectAssistant, startAssistants } from './assistants.js';
 
 const STATE = 'edgedb.view';
 
@@ -120,11 +121,14 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand('edgedb.openMap', () => web.open('graph')),
     vscode.commands.registerCommand('edgedb.openHeatmap', () => web.open('heatmap')),
     vscode.commands.registerCommand('edgedb.openDocs', () => web.open('docs')),
+    // Assistants (DB5): the MCP server and the broker it asks through; Connect an Assistant as every EDGE tool.
+    vscode.commands.registerCommand('edgedb.mcpSetup', () => connectAssistant(context)),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if ((e.affectsConfiguration('edgedb.url') || e.affectsConfiguration('edgemods.site')) && state.search) void runSearch(state.search);
     }),
   );
   update();
+  void startAssistants(context);
   if (state.search) void runSearch(state.search);
   return { apiVersion: 1 };
 }

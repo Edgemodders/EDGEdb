@@ -9,6 +9,8 @@ const watch = process.argv.includes('--watch');
 const common = { bundle: true, platform: 'node', format: 'cjs', target: 'node20', sourcemap: true, logLevel: 'info' };
 const extension = { ...common, entryPoints: ['src/extension.ts'], outfile: 'dist/extension.js', external: ['vscode'] };
 const core = { ...common, entryPoints: ['src/core/index.ts'], outfile: 'dist/core.js' };
+// The MCP server (DB5): its own process, bundling the core and the MCP SDK.
+const mcp = { ...common, entryPoints: ['src/mcp.ts'], outfile: 'dist/mcp.js', minify: true };
 
 fs.mkdirSync('images', { recursive: true });
 fs.copyFileSync('../tools/brand/activity.svg', 'images/activity.svg');
@@ -28,11 +30,11 @@ for (const f of fs.readdirSync('../web')) {
 }
 
 if (watch) {
-  const contexts = await Promise.all([esbuild.context(extension), esbuild.context(core)]);
+  const contexts = await Promise.all([esbuild.context(extension), esbuild.context(core), esbuild.context(mcp)]);
   await Promise.all(contexts.map((c) => c.watch()));
 } else {
-  const [ext] = await Promise.all([esbuild.build({ ...extension, metafile: true }), esbuild.build(core)]);
-  writeNotices([ext.metafile]);
+  const [ext, , server] = await Promise.all([esbuild.build({ ...extension, metafile: true }), esbuild.build(core), esbuild.build({ ...mcp, metafile: true })]);
+  writeNotices([ext.metafile, server.metafile]);
 }
 
 /** ThirdPartyNotices.txt: the license of every npm package bundled into what the .vsix ships. Rewritten each build. */

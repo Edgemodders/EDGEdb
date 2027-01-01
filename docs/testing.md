@@ -12,6 +12,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 | [2. The extension signed in on edgemods.ai](#2-the-extension-signed-in-on-edgemodsai) | DB4 | Not run |
 | [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Not run |
 | [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Not run |
+| [5. An assistant asks EDGEdb](#5-an-assistant-asks-edgedb) | DB5 | Not run |
 
 ## 1. The extension against a PC's own API
 
@@ -86,3 +87,19 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 10. Click the footer's **EDGEMODDERS.AI**. **Expect:** VS Code asks to open https://edgemodders.ai in the browser.
 
 **Report:** the step that went otherwise, with a picture in the HUD theme, and the **EDGEdb** output channel's lines.
+
+## 5. An assistant asks EDGEdb
+
+**Shows:** the MCP server asking EDGEdb through VS Code (the broker), and opening a file in its tool (DB5's second half). **For a script**, on the dev PC, in test 3's profile. **Time:** about 15 minutes.
+
+**Needs:** as test 3, and the **EDGEdb** output channel open. For Connect an Assistant, VS Code started with `EDGEDB_CONNECT_HOME` set to a scratch home folder, so no real assistant's settings are touched (never Connect Claude Code or Codex on the real settings). A scratch Claude Code session for steps 4 to 7, with the server added for that session only (EDGEweb's way of running Claude Code in scripted tests).
+
+1. Start VS Code. **Expect:** the output channel says `Assistants' broker on 127.0.0.1:<port>`, and `%APPDATA%\Edgemodders\edgedb\broker.json` exists.
+2. **EDGEdb: Connect an Assistant (MCP)...**. **Expect:** a row for each assistant found in the scratch home, then **Copy a JSON entry** and **Reveal the server file**.
+3. **Copy a JSON entry**. **Expect:** an `edgedb` entry with the extension's `dist\mcp.js` and `--url http://127.0.0.1:<port>` (from `edgedb.url`).
+4. In the scratch Claude Code session with that server, ask: "Using EDGEdb, what does prx8.mesh in road_meshes\r_roadspline_008_2face2fe use?" **Expect:** it calls `edgedb_file` and names the textures and the material (`metal_base_proxy.mt`).
+5. Ask: "How is that mesh linked to rt_1x1_no_sidewalk_dirt_24m_d.xbm?" **Expect:** `edgedb_paths`, one step.
+6. Ask: "Open that mesh for me." **Expect:** `edgedb_open`; REDcode's 3D view of it opens in VS Code.
+7. Clear `edgedb.url`, sign out of EDGEmods in VS Code, then ask step 4 again. **Expect:** through the broker now: VS Code asks for the EDGEmods sign-in once (or the assistant says to sign in to EDGEmods in VS Code). Close VS Code, ask again. **Expect:** "Open VS Code with the EDGEdb extension: the assistant asks EDGEdb through it, with your EDGEmods sign-in."
+
+**Report:** the step that went otherwise, the assistant's answer as it came, and the **EDGEdb** output channel's lines.
