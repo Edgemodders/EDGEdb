@@ -105,6 +105,14 @@ describe('signing in when EDGEdb asks for it', () => {
     const gone = new EdgedbClient({ base: 'http://127.0.0.1:1' });
     await assert.rejects(gone.search('katana'), (err) => err.status === 0 && /did not answer/.test(err.message));
   });
+
+  test('an address with no EDGEdb behind it (a PC\'s EDGEmods site) names the address and the settings', async () => {
+    const page404 = async () => new Response('<!doctype html><title>Not found</title>', { status: 404, headers: { 'content-type': 'text/html' } });
+    const c = new EdgedbClient({ base: 'http://localhost:8800/edgedb', fetch: page404 });
+    await assert.rejects(c.search('katana'), (err) => err.status === 404 && /no EDGEdb at http:\/\/localhost:8800\/edgedb/.test(err.message) && /edgemods\.site/.test(err.message) && /edgedb\.url/.test(err.message));
+    const own404 = async () => new Response(JSON.stringify({ error: 'No such file.' }), { status: 404, headers: { 'content-type': 'application/json' } });
+    await assert.rejects(new EdgedbClient({ base: 'https://edgemods.ai/edgedb', fetch: own404 }).search('katana'), (err) => err.message === 'No such file.', 'EDGEdb\'s own 404 keeps its words');
+  });
 });
 
 describe("the side bar's Search and Filter, and the words", () => {

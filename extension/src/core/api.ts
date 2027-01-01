@@ -78,6 +78,11 @@ export interface KeyAnswer {
   sections: SearchSection[];
 }
 
+/** Words for an address that has no EDGEdb: where it looked, and the two settings that choose it. */
+export function notHere(base: string): string {
+  return `There is no EDGEdb at ${base}. It comes from the setting edgedb.url, or when that is empty, from edgemods.site plus /edgedb: for edgemods.ai, leave edgemods.site at https://edgemods.ai and edgedb.url empty. A PC's own EDGEmods site has no EDGEdb behind it; set edgedb.url to a PC's EDGEdb API instead.`;
+}
+
 /** The address of EDGEdb under an EDGEmods site: https://edgemods.ai -> https://edgemods.ai/edgedb. */
 export function edgedbBase(site: string): string {
   const u = new URL(site);
@@ -116,6 +121,9 @@ export class EdgedbClient {
     const data = (await res.json().catch(() => undefined)) as { error?: string } | undefined;
     if (res.status === 401) throw new EdgedbError(401, 'Sign in to EDGEmods to use EDGEdb.', true);
     if (res.status === 403) throw new EdgedbError(403, data?.error ?? 'EDGEdb is not open to this account yet.');
+    // A 404 without EDGEdb's own words is an address with no EDGEdb behind it, such as a PC's EDGEmods site (the
+    // owner, 2027-01-01: edgemods.site left at http://localhost:8800 gave only "EDGEdb answered HTTP 404").
+    if (res.status === 404 && !data?.error) throw new EdgedbError(404, notHere(this.base));
     if (!res.ok) throw new EdgedbError(res.status, data?.error ?? `EDGEdb answered HTTP ${res.status}.`);
     return data as T;
   }
