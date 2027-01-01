@@ -48,7 +48,7 @@ REDcode reads it from every installed extension, running or not. Records are rea
 
 | Point | Proposed |
 |---|---|
-| A `files` entry | `ext`: file extensions without the dot, matched without case; later perhaps `under` (a folder prefix, such as `base\localization\` for voice lines) |
+| A `files` entry | `ext`: file extensions without the dot, matched without case, that the tool is the first choice for; `also`: types it opens too, after the first choice (EDGEmat's `.mesh`, which opens first in REDcode's 3D view); later perhaps `under` (a folder prefix, such as `base\localization\` for voice lines) |
 | The argument | One, as for records: the game path as a string (`base\...\x.mesh`). EDGEmat and EDGEquest take that today; EDGEwave, EDGEfx, EDGEfab and EDGEanim take an object, so each would also take a string, or the entry says `"arg": "path"` for `{ path }` (REDcode's to settle) |
 | Which wins the main button | The first tool that claims the type, in a fixed order: the specialist tools first, REDcode's CR2W editor last, always there as the raw view. Later, a setting `edgedb.openWith` keeps a player's choice per type |
 | Records | EDGEdb hands a record to REDcode's `redcode.openTweakRecordIn`, which already lists the claiming tools: EDGEdb works out no claims of its own |

@@ -75,15 +75,18 @@ export function readFileClaims(extensions: readonly ExtensionInfo[], skip?: (mes
     if (!Array.isArray(opens)) continue;
     const tool = typeof pkg?.displayName === 'string' && pkg.displayName ? pkg.displayName : typeof pkg?.name === 'string' ? pkg.name : ext.id;
     for (const [i, entry] of opens.entries()) {
-      const e = entry as { files?: { ext?: unknown }; command?: unknown; arg?: unknown; label?: unknown } | null;
+      const e = entry as { files?: { ext?: unknown; also?: unknown }; command?: unknown; arg?: unknown; label?: unknown } | null;
       if (!e || e.files === undefined) continue; // a tweakdb entry: REDcode's
-      const exts = Array.isArray(e.files?.ext) ? e.files.ext.filter((x): x is string => typeof x === 'string' && /^[a-z0-9_]+$/i.test(x)).map((x) => x.toLowerCase()) : [];
+      const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && /^[a-z0-9_]+$/i.test(x)).map((x) => x.toLowerCase()) : []);
+      // ext: the types it is the first choice for; also: types it opens too, after the first choice (EDGEmat's .mesh).
+      const prefer = list(e.files?.ext);
+      const exts = [...new Set([...prefer, ...list(e.files?.also)])];
       if (typeof e.command !== 'string' || !e.command || !exts.length) {
-        skip?.(`${ext.id}: edgemodders.opens[${i}] needs a "command" and "files": { "ext": [...] }`);
+        skip?.(`${ext.id}: edgemodders.opens[${i}] needs a "command" and "files": { "ext": [...] } (or "also")`);
         continue;
       }
       out.push({
-        id: `${ext.id}:${e.command}`, tool, extension: ext.id, exts, prefer: exts,
+        id: `${ext.id}:${e.command}`, tool, extension: ext.id, exts, prefer,
         how: { command: e.command, arg: e.arg === 'path' ? 'pathObject' : 'path' },
         label: typeof e.label === 'string' && e.label ? e.label : `Open in ${tool}`,
         what: `${tool} opens .${exts.join(', .')} files`, declared: true,

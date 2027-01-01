@@ -178,6 +178,12 @@ describe('opening a game file in its tool (DB6a)', () => {
     assert.ok(!openersFor('x.wem', [declared, ext(REDCODE)]).available.some((o) => o.id === 'edgewave'), 'its table row is gone');
   });
 
+  test('"also" types open in the tool too, after the first choice: EDGEmat declaring .mesh leaves REDcode\'s 3D view first', () => {
+    const edgemat = ext('edgemodders.edgemat', { displayName: 'EDGEmat', edgemodders: { opens: [{ files: { ext: ['mlsetup', 'mltemplate'], also: ['mesh'] }, command: 'edgemat.openMesh' }] } });
+    assert.deepEqual(ids(openersFor('a.mesh', [edgemat, ext(REDCODE)]).available), ['redcode.mesh', 'edgemodders.edgemat:edgemat.openMesh', 'redcode.cr2w']);
+    assert.deepEqual(ids(openersFor('a.mlsetup', [edgemat, ext(REDCODE)]).available), ['edgemodders.edgemat:edgemat.openMesh', 'redcode.cr2w']);
+  });
+
   test('each tool gets the argument it takes today; paths with slashes become game paths', () => {
     const byId = (id) => core.FALLBACK.find((o) => o.id === id);
     const p = 'base/a/b.mesh';
