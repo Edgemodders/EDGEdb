@@ -127,6 +127,11 @@
           "group": "pages@4"
         },
         {
+          "command": "edgedb.mcpSetup",
+          "when": "view == edgedb.search",
+          "group": "z_assistant@1"
+        },
+        {
           "command": "edgedb.openExplorer",
           "when": "view == edgedb.search",
           "group": "navigation@5"
@@ -284,7 +289,8 @@
       {
         "command": "edgedb.mcpSetup",
         "title": "Connect an Assistant (MCP)...",
-        "category": "EDGEdb"
+        "category": "EDGEdb",
+        "icon": "$(plug)"
       }
     ],
     "configuration": {
