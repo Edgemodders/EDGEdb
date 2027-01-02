@@ -31,6 +31,10 @@ body.edgedb-flush .edgemods-header { margin-inline: 0; }
    reset; the first cell's type stays as the team member styled it. */
 .table-wrap td:first-child { width: auto; }
 
+/* A file page's Stock 2.51 / Stock 2.5 buttons line up with the others in its actions: .tabs carries a top margin
+   for a row of tabs, which left them about 10px low there (EDGEweb's run of test 6, 2027-01-02). */
+.entity-actions .tabs { margin: 0; }
+
 /* The footer's EDGEMODDERS.AI, a link since 2027-01-01 (sync-web, OUR_FOOTER_NAME): the pages' link colour, underlined on hover. */
 .edgemodders-link { color: var(--cyan, #19f3ff); text-decoration: none; }
 .edgemodders-link:hover { text-decoration: underline; }

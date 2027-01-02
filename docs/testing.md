@@ -13,7 +13,7 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 | [3. A game file in its tool](#3-a-game-file-in-its-tool) | DB6a | Passed (EDGEweb's runs, 2027-01-01; steps 4, 5 and 9 again on 798095c) |
 | [4. The website's pages in a tab](#4-the-websites-pages-in-a-tab) | DB5 | Passed (EDGEweb's run, 2027-01-01) |
 | [5. An assistant asks EDGEdb](#5-an-assistant-asks-edgedb) | DB5 | Partly run (EDGEweb's run, 2027-01-01): an assistant's own use of steps 4 to 6, and step 7's sign-in, are left |
-| [6. Open a page's file in its tool, in VS Code and from edgemods.ai](#6-open-a-pages-file-in-its-tool-in-vs-code-and-from-edgemodsai) | DB6c | Not run |
+| [6. Open a page's file in its tool, in VS Code and from edgemods.ai](#6-open-a-pages-file-in-its-tool-in-vs-code-and-from-edgemodsai) | DB6c | Partly run (EDGEweb's run, 2027-01-02): steps 1 to 4 passed; 5 to 8 are the owner's |
 
 ## 1. The extension against a PC's own API
 
@@ -127,3 +127,5 @@ The tests a person or a script runs in VS Code: what the automated tests cannot 
 8. **Look:** is it clear from the page which button opens the file and which opens the dossier? (Yes or no, and what to change.)
 
 **Report:** the step that went otherwise, and the **EDGEdb** output channel's lines (a link shows as "Link: /open ...").
+
+**Run:** steps 1 to 4 passed by EDGEweb's script on 2027-01-02 on c3107aa (REDcode main 5061bbc, EDGEmat 0.6.0, REDbridge 0.26.0, a VS Code test copy in the HUD theme, a PC's API): the sector's first button "Open in REDcode (sector view)" opened its sector view (15,126 markers); prx8.mesh had "Open in REDcode (3D view)" and "Open In..." (REDcode, EDGEmat, Get EDGEfab...); the record opened REDcode's record page (126 flats). Two looks, mended since: a file page's Stock buttons sat about 10px lower than the others (`.entity-actions .tabs`), and at 1083px Console took a second row in the Database bar (EDGEmods' `header.css`: a narrower search box and gaps below 1240px; one row from 1000px up, measured). Steps 5 to 8 are the owner's (GD12).
