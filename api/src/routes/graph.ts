@@ -10,7 +10,7 @@ import type { Db } from '../db.js';
 import { longRows, rows } from '../db.js';
 import { HttpError, num, route, str, type Gate } from '../http.js';
 import { catalogOf, keyParam } from './core.js';
-import { PALETTE } from '../palette.js';
+import { PALETTE, recolour, requestTheme, themeColours } from '../palette.js';
 
 export const GRAPH_CATALOGS = ['stock251', 'stock25'];
 
@@ -82,6 +82,18 @@ const KEY = /^[^\s/\\]{1,160}$/;
 type Row = Record<string, any>;
 
 export function graphRoutes(r: Router, db: Db, heavy: Gate, log: (line: string) => void): void {
+  // The answers' colours follow the theme picked on edgemods.ai (its cookie; the owner, 2027-01-02): worked out and
+  // cached in the active palette, they are recoloured on the way out for a browser in another theme.
+  r.use(['/api/graph', '/api/path', '/api/heatmap'], (req, res, next) => {
+    res.vary('Cookie');
+    const theme = requestTheme(req.headers);
+    if (theme) {
+      const colours = themeColours(theme);
+      const json = res.json.bind(res);
+      res.json = (body) => json(recolour(body, colours));
+    }
+    next();
+  });
   const cache = new Map<string, { at: number; data: unknown }>();
   const pending = new Map<string, Promise<unknown>>();
 

@@ -19,7 +19,8 @@ export interface Palette {
   consoleCycle: string[];
 }
 
-interface PaletteFile { active: string; palettes: Record<string, Palette> }
+/** 'themes': each edgemods.ai theme besides the default (whose palette is 'active') and its palette. */
+interface PaletteFile { active: string; themes?: Record<string, string>; palettes: Record<string, Palette> }
 
 const HEX = /^#[0-9a-f]{6}$/;
 
@@ -43,8 +44,48 @@ export function checkPalettes(file: PaletteFile): Palette {
       throw new Error(`palette.json: ${name}.consoleCycle is not ${original.consoleCycle.length} #rrggbb colours`);
     }
   }
+  for (const [theme, name] of Object.entries(file.themes ?? {})) {
+    if (!/^[a-z][a-z0-9-]{0,30}$/.test(theme)) throw new Error(`palette.json: the theme "${theme}" is not a theme id`);
+    if (!file.palettes[name]) throw new Error(`palette.json: the theme ${theme} names "${name}", which is not a palette`);
+  }
   return active;
 }
 
 export const PALETTE_FILE: PaletteFile = JSON.parse(readFileSync(new URL('../palette.json', import.meta.url), 'utf8'));
 export const PALETTE: Palette = checkPalettes(PALETTE_FILE);
+
+/** edgemods.ai's theme cookie (its src/themes.ts): the site's pages and EDGEdb's share it, as they share the address. */
+export const THEME_COOKIE = 'edgemods_theme';
+
+/** The theme a request's cookies name, when it is one of palette.json's 'themes'; else undefined (the default theme). */
+export function themeOf(cookieHeader: unknown, file: PaletteFile = PALETTE_FILE): string | undefined {
+  if (typeof cookieHeader !== 'string') return undefined;
+  const m = new RegExp(`(?:^|;\\s*)${THEME_COOKIE}=([a-z0-9-]+)`).exec(cookieHeader);
+  return m && Object.hasOwn(file.themes ?? {}, m[1]) ? m[1] : undefined;
+}
+
+/** A request's theme: X-EDGEmods-Theme, which nginx sets from the cookie (it passes EDGEdb no cookies;
+ *  deploy/nginx/edgedb.locations.conf), else the cookie itself (the API alone on a PC). */
+export function requestTheme(headers: Record<string, string | string[] | undefined>, file: PaletteFile = PALETTE_FILE): string | undefined {
+  const sent = headers['x-edgemods-theme'];
+  if (typeof sent === 'string' && sent) return themeOf(`${THEME_COOKIE}=${sent}`, file);
+  return themeOf(headers.cookie, file);
+}
+
+/** The graph answers' colours in a theme: each of the active palette's family colours (and the fallback) becomes the
+ *  theme palette's. The families' colours are all different, so each maps to one. */
+export function themeColours(theme: string, file: PaletteFile = PALETTE_FILE): Map<string, string> {
+  const to = file.palettes[file.themes?.[theme] ?? ''];
+  const from = file.palettes[file.active];
+  const map = new Map<string, string>();
+  if (!to || !from) return map;
+  for (const [id, c] of Object.entries(from.families)) map.set(c, to.families[id]);
+  map.set(from.fallback, to.fallback);
+  return map;
+}
+
+/** A graph answer with its `color` fields in a theme's palette (a copy; the cached answer is left as it is). */
+export function recolour<T>(body: T, colours: Map<string, string>): T {
+  if (!colours.size) return body;
+  return JSON.parse(JSON.stringify(body), (key, value) => (key === 'color' && typeof value === 'string' ? colours.get(value) ?? value : value));
+}

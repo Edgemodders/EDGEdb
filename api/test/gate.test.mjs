@@ -24,6 +24,7 @@ const PEOPLE = {
   'Bearer edb_admin': { user: 'google-oauth2|1', admin: '1' },
   'Bearer edb_player': { user: 'github|2', admin: '0' },
   'edgemods_session=admin-cookie': { user: 'google-oauth2|1', admin: '1' },
+  'edgemods_session=admin-cookie; edgemods_theme=hud-red': { user: 'google-oauth2|1', admin: '1' },
 };
 
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
@@ -143,6 +144,16 @@ http {
     assert.equal(r.status, 200);
     assert.equal(asked.at(-1).headers.cookie, 'edgemods_session=admin-cookie');
     assert.equal(reached.at(-1).headers.cookie, undefined);
+  });
+
+  test('only the theme from the cookie reaches EDGEdb, as its own header; a client\'s copy is replaced', async () => {
+    const r = await get('/edgedb/', { cookie: 'edgemods_session=admin-cookie; edgemods_theme=hud-red', accept: 'text/html', 'x-edgemods-theme': 'evil' });
+    assert.equal(r.status, 200);
+    assert.match(r.body, /<html data-theme="hud-red"/);
+    assert.equal(reached.at(-1).headers.cookie, undefined);
+    assert.equal(reached.at(-1).headers['x-edgemods-theme'], 'hud-red');
+    await get('/edgedb/api/stats', { cookie: 'edgemods_session=admin-cookie', 'x-edgemods-theme': 'hud-red' });
+    assert.equal(reached.at(-1).headers['x-edgemods-theme'] ?? '', '', 'no cookie, no theme');
   });
 
   test('the SQL console: an admin\'s pass runs it; a player\'s does not, even claiming to be an admin', async () => {

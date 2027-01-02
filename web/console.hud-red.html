@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html data-theme="hud-red" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDGEdb Console</title>
+<style>
+:root{
+  --bg:#0c0608; --panel:#17090b; --panel2:#2d0d10; --line:#682926; --edge:#5a2a28;
+  --fg:#f2e4e2; --dim:#c97670; --cyan:#5ef6ff; --green:#5ef6ff; --red:#ff6882;
+  --amber:#ffd166; --label:#e2bcb8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font:13px/1.45 "Cascadia Mono",Consolas,"JetBrains Mono",monospace}
+body{display:flex;flex-direction:column}
+
+/* --- EDGEmodders site chrome (copied from site.css so the console layout is untouched) --- */
+.wrap { max-width: 1040px; margin-inline: auto; }
+.navstack { position: sticky; top: 0; z-index: 30; }
+.bar { position: static; }
+.bar { background: rgba(12,6,8,.92); border-bottom: 1px solid var(--line); margin-inline: -14px; padding: 8px 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.bar .wrap { display: flex; gap: 8px 20px; flex-wrap: wrap; align-items: center; }
+.bar b { color: #ff6158; font-weight: 500; }
+.dot { display: inline-block; width: 8px; height: 8px; background: var(--green); margin-right: 6px; }
+.bar nav { margin-left: auto; display: flex; gap: 14px; flex-wrap: wrap; }
+.bar nav a { color: var(--dim); text-decoration: none; }
+.bar nav a:hover { color: var(--cyan); }
+.bar nav a[aria-current="page"] { color: var(--cyan); }
+.bar2 nav { margin-left: 0; }
+a.discord { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--fg); padding: 6px 14px 6px 12px; border: 1px solid rgba(88,101,242,.75); background: rgba(88,101,242,.12); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+a.discord svg { width: 16px; height: 16px; color: #8c97ff; flex: none; }
+a.discord:hover { background: rgba(88,101,242,.28); color: #fff; }
+footer.site { margin-top: 0; padding: 12px 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: .06em; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; align-items: center; }
+footer.site p { margin: 0; max-width: 90ch; }
+footer.site .brandline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);
+  background:var(--panel);z-index:30}
+header h1{font-size:14px;margin:0;letter-spacing:.12em;color:var(--cyan);text-transform:uppercase;white-space:nowrap}
+#health{font-size:11px;color:var(--dim);white-space:nowrap}
+#health.ok{color:var(--green)}
+#gsearch{flex:1;display:flex;gap:6px;align-items:center;max-width:760px}
+#gsearch input{flex:1;background:var(--bg);color:var(--fg);border:1px solid var(--edge);padding:6px 10px;font:inherit}
+#gsearch button{background:var(--panel2);border:1px solid var(--edge);color:var(--cyan);padding:6px 12px;cursor:pointer;font:inherit}
+#searchDrop{position:absolute;top:52px;left:0;right:0;max-width:980px;margin:0 auto;background:var(--panel);
+  border:1px solid var(--edge);max-height:70vh;overflow:auto;display:none;z-index:40;box-shadow:0 8px 30px #000c}
+#searchDrop .sec{padding:6px 10px;border-bottom:1px solid var(--line)}
+#searchDrop .sec h3{margin:4px 0;font-size:10px;color:var(--label);letter-spacing:.14em;text-transform:uppercase}
+#searchDrop .hit{display:flex;gap:10px;padding:3px 6px;cursor:pointer}
+#searchDrop .hit:hover{background:var(--panel2)}
+#searchDrop .hit .k{color:var(--dim);font-size:11px;flex:0 0 auto;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#searchDrop .hit .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#searchDrop .more{color:var(--amber);font-size:11px;padding:2px 6px}
+#wrap{flex:1;display:flex;min-height:0}
+aside{width:300px;min-width:220px;border-right:1px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column}
+aside .head{padding:8px 10px;border-bottom:1px solid var(--line)}
+aside .head input{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--edge);padding:5px 8px;font:inherit}
+#tableList{flex:1;overflow:auto;padding:4px 0}
+#tableList .group{padding:6px 10px 2px;font-size:10px;color:var(--label);letter-spacing:.14em;text-transform:uppercase}
+#tableList .tbl{display:flex;gap:8px;padding:2px 10px;cursor:pointer;align-items:baseline}
+#tableList .tbl:hover{background:var(--panel2)}
+#tableList .tbl.active{background:var(--panel2);border-left:2px solid var(--cyan);padding-left:8px}
+#tableList .tbl .n{color:var(--dim);font-size:10px;margin-left:auto;white-space:nowrap}
+#tableList .tbl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#viewHead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);
+  background:var(--panel)}
+#viewHead .title{color:var(--cyan);letter-spacing:.06em}
+#viewHead .meta{color:var(--dim);font-size:11px}
+#viewHead .spacer{flex:1}
+#viewHead button{background:var(--panel2);border:1px solid var(--edge);color:var(--cyan);padding:4px 12px;cursor:pointer;font:inherit}
+#viewBody{flex:1;overflow:auto;padding:10px 14px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:10px;margin-bottom:12px}
+.panel h2{font-size:11px;margin:0 0 8px;color:var(--label);letter-spacing:.14em;text-transform:uppercase}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{background:var(--panel2);border:1px solid var(--line);padding:10px 12px}
+.kpi .n{font-size:22px;color:var(--cyan)}
+.kpi .t{font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+table.grid{border-collapse:collapse;font-size:12px}
+table.grid th,table.grid td{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top;white-space:nowrap}
+table.grid th{background:var(--panel2);color:var(--label);font-weight:normal;cursor:pointer;user-select:none;position:sticky;top:0;z-index:2}
+table.grid th.sorted{color:var(--cyan)}
+table.grid td.num{text-align:right;color:var(--cyan)}
+table.grid td.key{color:var(--cyan);cursor:pointer}
+table.grid td.key:hover{text-decoration:underline}
+table.grid td .k{color:var(--dim)}
+table.grid td.long{white-space:normal;word-break:break-all;max-width:520px}
+.gridwrap{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--line)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+select,input[type=text],input[type=number]{background:var(--bg);color:var(--fg);border:1px solid var(--edge);
+  padding:4px 8px;font:inherit}
+button.act{background:var(--panel2);border:1px solid var(--edge);color:var(--cyan);padding:4px 12px;
+  cursor:pointer;font:inherit;letter-spacing:.06em}
+button.act:hover{border-color:var(--cyan)}
+button.mini{padding:2px 8px;font-size:11px}
+.pill{display:inline-block;border:1px solid var(--edge);padding:1px 8px;font-size:10px;color:var(--dim);
+  letter-spacing:.08em;text-transform:uppercase}
+#filterChips .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--green);color:var(--green);
+  padding:1px 8px;font-size:11px;margin-right:6px}
+#filterChips .chip button{background:none;border:none;color:var(--red);cursor:pointer;font:inherit}
+.muted{color:var(--dim)}
+.flash{color:var(--red);white-space:pre-wrap;margin:4px 0}
+.sqlta{width:100%;height:120px;background:var(--bg);color:var(--fg);border:1px solid var(--edge);font:inherit;padding:8px;resize:vertical}
+#detail .sec{margin-bottom:12px}
+#detail .sec h3{font-size:11px;color:var(--label);letter-spacing:.12em;text-transform:uppercase;margin:0 0 4px}
+.crumb{color:var(--dim);font-size:11px}
+.crumb a{color:var(--cyan);cursor:pointer}
+footer{padding:6px 14px;color:var(--dim);font-size:10px;border-top:1px solid var(--line)}
+.hidden{display:none}
+@media (max-width:900px){ aside{width:200px} }
+</style>
+<link rel="icon" type="image/png" href="/assets/icon.png">
+</head>
+<body class="edgedb-flush">
+<div class="navstack">
+<link rel="stylesheet" href="/assets/header.css">
+<link rel="stylesheet" href="edgedb-site.hud-red.css">
+<header class="bar edgemods-header" data-edgemods-header><div class="wrap">
+  <a class="logo" href="/"><span class="dot"></span>EDGE<span>mods</span></a>
+  <nav aria-label="Main"><a href="/mods">Browse</a><a href="/mods?sort=new">Recent</a><a href="/reviews">Reviews</a><a href="/news">News</a><a href="/deck">Browser Deck</a><a href="/editor">Editor</a><a href="/publish">Add a mod</a><a href="/edgedb/" aria-current="page">Database</a></nav>
+  <form action="/mods" role="search"><label class="sr" for="topq">Search mods</label>
+    <input class="search" id="topq" name="q" type="search" placeholder="Search mods" value=""></form>
+  <div class="account"></div>
+</div></header>
+<script src="edgemods-header.js" defer></script>
+<div class="bar bar2 edgemods-subbar"><div class="wrap">
+  <a class="mark" href="./"><b>Database</b></a>
+  <nav id="hudNav" aria-label="Database sections">
+    <a href="./">Overview</a>
+    <a href="./#/search">Files</a>
+    <a href="./#/scenes">Scenes</a>
+    <a href="./#/world">World</a>
+    <a href="./#/quests">Quests</a>
+    <a href="./#/records">Records</a>
+    <a href="./#/library">Library</a>
+    <a href="docs.html">Documentation</a>
+    <a href="console" aria-current="page">Console</a>
+  </nav>
+</div></div>
+</div>
+<header>
+  <h1>EDGEdb Console</h1>
+  <div id="gsearch">
+    <input id="gsInput" type="text" placeholder="search everything: names, paths, keys, explanations… (Enter)" autocomplete="off">
+    <button id="gsGo">Search</button>
+  </div>
+  <span class="spacer" style="flex:1"></span>
+  <span id="health">connecting…</span>
+</header>
+<div id="searchDrop"></div>
+<div id="wrap">
+  <aside>
+    <div class="head">
+      <input id="tblFilter" type="text" placeholder="filter tables…">
+    </div>
+    <div id="tableList"></div>
+  </aside>
+  <main>
+    <div id="viewHead"></div>
+    <div id="viewBody"></div>
+  </main>
+</div>
+<footer class="site wrap"><span class="brandline"><span><span class="dot"></span>EDGEMODDERS &middot; <a class="edgemodders-link" href="https://edgemodders.ai">EDGEMODDERS.AI</a></span><a class="discord" href="https://discord.gg/63qP3Erw43"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.009c.12.099.246.198.373.292a.077.077 0 0 1-.007.128c-.598.349-1.22.645-1.873.891a.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.029 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.055c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.331c-1.182 0-2.157-1.086-2.157-2.42 0-1.332.956-2.418 2.157-2.418 1.21 0 2.176 1.095 2.157 2.419 0 1.333-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.086-2.157-2.42 0-1.332.955-2.418 2.157-2.418 1.21 0 2.176 1.095 2.157 2.419 0 1.333-.946 2.419-2.157 2.419z"/></svg>Join our Discord</a></span><span><a href="https://github.com/Edgemodders/EDGEweb">Site source</a></span><p>A fan community, not affiliated with or endorsed by CD PROJEKT RED. Cyberpunk 2077 is a trademark of CD PROJEKT S.A. Built on the work of the WolvenKit team and the wider Cyberpunk 2077 modding community.</p></footer>
+<script src="console.inline.hud-red.js"></script>
+</body>
+</html>

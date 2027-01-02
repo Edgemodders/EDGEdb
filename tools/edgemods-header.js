@@ -12,6 +12,19 @@
       var d = new Date(t.getAttribute('datetime'));
       if (!isNaN(d)) t.textContent = d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     });
+    // The account menu's theme picker (the owner, 2027-01-02: EDGEdb's pages follow the site's theme): EDGEmods keeps
+    // the choice in its cookie, then the page loads again, as the API sends each page and its graphs in the theme the
+    // cookie names. The address's #/... (the explorer's page) stays, which the form's own return would lose.
+    row.querySelectorAll('form.themepick').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        var button = e.submitter;
+        if (!button || !button.value || button.getAttribute('aria-pressed') === 'true') { e.preventDefault(); return; }
+        e.preventDefault();
+        fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'theme=' + encodeURIComponent(button.value) })
+          .then(function (r) { if (r.ok) location.reload(); else form.submit(); })
+          .catch(function () { form.submit(); });
+      });
+    });
     var menu = row.querySelector('details.usermenu');
     if (!menu) return;
     document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
@@ -20,7 +33,7 @@
 
   var here = document.querySelector('header[data-edgemods-header]');
   if (!here || !window.fetch) return;
-  fetch('/api/v1/header?at=database', { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+  fetch('/api/v1/header?at=database&return=' + encodeURIComponent(location.pathname + location.search), { credentials: 'same-origin', headers: { Accept: 'text/html' } })
     .then(function (r) { return r.ok && /text\/html/.test(r.headers.get('content-type') || '') ? r.text() : null; })
     .then(function (text) {
       var fresh = text ? new DOMParser().parseFromString(text, 'text/html').querySelector('header.edgemods-header') : null;

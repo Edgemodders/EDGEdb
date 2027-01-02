@@ -7,7 +7,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Express, Response } from 'express';
+import type { Express, Request, Response } from 'express';
+import { requestTheme } from './palette.js';
 
 export const WEB_CSP = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self' data:",
@@ -28,22 +29,31 @@ export function webDir(dir?: string): string {
 export function webRoutes(app: Express, dir: string): number {
   if (!existsSync(dir)) return 0;
   const files = new Set(readdirSync(dir).filter((f) => FILE.test(`/${f}`)));
-  const send = (res: Response, name: string): void => {
+  const send = (res: Response, asked: string, req?: Request): void => {
+    let name = asked;
     const ext = name.split('.').pop()!;
+    // A page in the theme picked on edgemods.ai (the owner, 2027-01-02): sync-web's twin <page>.<theme>.html, which
+    // links the twins of its stylesheets and scripts. The default theme, and a theme without twins, get the page itself.
+    if (ext === 'html' && req) {
+      res.vary('Cookie');
+      const theme = requestTheme(req.headers);
+      const twin = theme && name.replace(/\.html$/, `.${theme}.html`);
+      if (twin && files.has(twin)) name = twin;
+    }
     res.set({ 'content-type': TYPES[ext], 'content-security-policy': WEB_CSP, 'cache-control': ext === 'html' ? 'no-store' : 'no-cache' });
     res.sendFile(join(dir, name), { dotfiles: 'deny', headers: { 'content-type': TYPES[ext] } });
   };
   app.get(/^\/(?:graph|heatmap|console)?$/, (req, res, next) => {
     const name = PAGES[req.path];
     if (!name || !files.has(name)) return next();
-    send(res, name);
+    send(res, name, req);
   });
   // A page without an icon link makes the browser ask for /favicon.ico; under /edgedb/ that is EDGEmods' own.
   app.get('/favicon.ico', (_req, res, next) => (files.has('icon.png') ? send(res, 'icon.png') : next()));
   app.get(FILE, (req, res, next) => {
     const name = FILE.exec(req.path)![1];
     if (!files.has(name)) return next();
-    send(res, name);
+    send(res, name, req);
   });
   return files.size;
 }

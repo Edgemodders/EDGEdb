@@ -1,6 +1,19 @@
 {
-  "about": "The graphs' colours (the owner, 2027-01-01). 'active' names the palette in use. 'original' is the team member's colours as they were, kept to switch back to; 'edge' stems from edgemods.ai's core palette (yellow #fcee0a, cyan #19f3ff, green #5dffa1, and its greys #e3e6ee, #c3c9d8, #8a93a8): greens, cyans, yellows and blues, warming from yellow to amber and orange and cooling from cyan to teal, sky and blue, and softer (less saturated) versions of the core colours for more in the same feel; no pinks, purples or reds (the owner, 2027-01-01). The API reads the families (api/src/palette.ts); tools/sync-web.mjs writes the rest into web/ in place of the original values, so after changing 'active', build the API and run sync-web again. Every palette names every colour.",
+  "about": "The graphs' colours (the owner, 2027-01-01). 'active' names the palette in use. 'original' is the team member's colours as they were, kept to switch back to; 'edge' stems from edgemods.ai's core palette (yellow #fcee0a, cyan #19f3ff, green #5dffa1, and its greys #e3e6ee, #c3c9d8, #8a93a8): greens, cyans, yellows and blues, warming from yellow to amber and orange and cooling from cyan to teal, sky and blue, and softer (less saturated) versions of the core colours for more in the same feel; no pinks, purples or reds (the owner, 2027-01-01). The API reads the families (api/src/palette.ts); tools/sync-web.mjs writes the rest into web/ in place of the original values, so after changing 'active', build the API and run sync-web again. Every palette names every colour. 'themes' (the owner, 2027-01-02: EDGEdb's pages follow the theme picked on edgemods.ai) names the palette of each website theme besides the default, Yellow HUD, whose palette is 'active': 'red' is for Red HUD (REDnode's overlay red, #ff6158), with its cyan #5ef6ff, oranges, ambers and corals from the reds' neighbours, sky blues and teals as the cool side, and rose greys; none of the yellow theme's core colours. sync-web writes each theme's twin of the pages (<name>.<theme>.<ext>), and the API sends a twin and its graph colours to a browser whose edgemods_theme cookie names the theme.",
   "active": "edge",
+  "themes": { "hud-red": "red" },
+  "pageColours": {
+    "about": "The pages' own colours (their stylesheets, scripts and pages, besides the graphs' palette) in each theme's twin: the Yellow HUD's colour, as #rrggbb or an r,g,b triple inside rgb()/rgba(), becomes the theme's. The Red HUD's are EDGEmods' (packages/server/public/site.css, docs/themes.md there): its background, panels, text, accent #ff6158, cyan #5ef6ff; the lines are its rgba(255, 97, 88, .38) laid over the background; the greys that have no role take the red theme's rose greys at the same lightness. Colours not listed stay as they are.",
+    "hud-red": {
+      "#fcee0a": "#ff6158", "#fff200": "#ff6158", "#fff36a": "#ff7065", "#19f3ff": "#5ef6ff", "#5dffa1": "#5ef6ff",
+      "#08090d": "#0c0608", "#0b0d13": "#100709", "#10131b": "#17090b", "#151925": "#2d0d10", "#182030": "#240c0e",
+      "#262c3d": "#682926", "#33405a": "#4f2220", "#3d4559": "#5a2a28", "#4b5568": "#6e3a37", "#5a6275": "#8c5f5b",
+      "#8a93a8": "#c97670", "#a9b2c6": "#d69a95", "#c3c9d8": "#e2bcb8", "#cfd6e6": "#ecd3d0", "#e3e6ee": "#f2e4e2",
+      "252,238,10": "255,97,88", "25,243,255": "94,246,255", "93,255,161": "94,246,255", "8,9,13": "12,6,8",
+      "11,13,19": "16,7,9", "10,14,18": "14,6,8", "10,15,20": "14,6,8", "13,16,24": "20,8,10", "13,20,27": "20,8,10",
+      "38,44,61": "104,41,38", "138,147,168": "201,118,112", "174,184,196": "214,170,165", "227,230,238": "242,228,226"
+    }
+  },
   "palettes": {
     "original": {
       "families": {
@@ -47,6 +60,29 @@
         "w2mesh": "#19f3ff", "mesh": "#19f3ff", "w2w": "#9fcfb2", "inkwidget": "#c3c9d8", "inkgamesettings": "#c3c9d8"
       },
       "consoleCycle": ["#fcee0a", "#19f3ff", "#5dffa1", "#ff8a3d", "#5a8cff", "#19c9b0", "#ffb340", "#d8d27a"]
+    },
+    "red": {
+      "families": {
+        "textures": "#4fa8ff", "meshes": "#5ef6ff", "world": "#ff9a5c", "audio": "#8fd8d2", "materials": "#2ec4b6",
+        "entities": "#ff6158", "data": "#e2bcb8", "animation": "#7ab8ff", "effects": "#ffb347", "scenes": "#ff8f8f",
+        "appearances": "#ffc08a", "ui": "#c9a6a2", "other": "#a06a66"
+      },
+      "verbs": { "all": "#c99a95", "loads": "#5ef6ff", "embeds": "#ff6158", "container": "#ff9a5c", "other": "#a07f7b" },
+      "clusters": {
+        "files": "#5ef6ff", "explanations": "#ff6158", "scenes": "#ff8f8f", "quests": "#ffb347", "world": "#ff9a5c",
+        "motion": "#7ab8ff", "documents": "#a8807b", "lookups": "#2ec4b6"
+      },
+      "fallback": "#6b4a47",
+      "loadedBy": "#ff9a5c",
+      "heat": ["#1f0c0d", "#c23a3f", "#ffb347"],
+      "heatHover": "#ffb347",
+      "heatLegend": { "mesh": "#5ef6ff", "appearance": "#ffc08a", "entity/app": "#ff6158", "data": "#e2bcb8", "other": "#6b4a47" },
+      "review": { "priority": "#ff2a52", "mixed": "#ff9a5c", "unexplained": "#a8807b", "explained": "#5ef6ff" },
+      "consoleExt": {
+        "scene": "#ff8f8f", "anims": "#7ab8ff", "animgraph": "#a8d8ff", "workspot": "#2ec4b6", "ent": "#ff6158", "entity": "#ff6158",
+        "w2mesh": "#5ef6ff", "mesh": "#5ef6ff", "w2w": "#8fd8d2", "inkwidget": "#e2bcb8", "inkgamesettings": "#e2bcb8"
+      },
+      "consoleCycle": ["#ff6158", "#5ef6ff", "#ff9a5c", "#ffb347", "#7ab8ff", "#2ec4b6", "#ffc08a", "#e2bcb8"]
     }
   }
 }

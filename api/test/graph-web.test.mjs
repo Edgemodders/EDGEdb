@@ -137,6 +137,32 @@ describe('the pages', { skip }, () => {
     }
   });
 
+  test('a browser in the Red HUD gets each page\'s twin, with its twins linked, and the graphs in the red palette', async () => {
+    const red = { headers: { cookie: 'edgemods_session=x; edgemods_theme=hud-red' } };
+    for (const path of ['/', '/graph', '/heatmap', '/console', '/docs.html']) {
+      const yellow = await t.get(path);
+      assert.match(yellow.headers.get('vary') ?? '', /Cookie/, `${path}: it varies by the cookie`);
+      assert.doesNotMatch(await yellow.text(), /data-theme=/, `${path}: no theme without the cookie`);
+      const res = await t.get(path, red);
+      assert.equal(res.status, 200, path);
+      const html = await res.text();
+      assert.match(html, /<html data-theme="hud-red"/, path);
+      assert.doesNotMatch(html, /href="(?:app|site|docs|edgedb-site)\.css"/, `${path}: the red stylesheets`);
+    }
+    assert.match(await (await t.get('/graph', red)).text(), /src="graph\.hud-red\.js"/);
+    // Another theme, or none, is the default.
+    assert.doesNotMatch(await (await t.get('/', { headers: { cookie: 'edgemods_theme=hud' } })).text(), /data-theme=/);
+    assert.doesNotMatch(await (await t.get('/', { headers: { cookie: 'edgemods_theme=nope' } })).text(), /data-theme=/);
+    // The graph answers: the families' colours in the red palette.
+    const map = await (await t.get('/api/graph/map', red)).json();
+    const palette = JSON.parse(readFileSync(new URL('../palette.json', import.meta.url), 'utf8'));
+    const fam = Object.fromEntries(map.families.map((f) => [f.id, f.color]));
+    assert.equal(fam.meshes, palette.palettes.red.families.meshes);
+    assert.equal(fam.entities, palette.palettes.red.families.entities);
+    const plain = Object.fromEntries((await t.json('/api/graph/map')).body.families.map((f) => [f.id, f.color]));
+    assert.equal(plain.meshes, palette.palettes[palette.active].families.meshes, 'the cached answer stays in the active palette');
+  });
+
   test('their scripts, styles and icon; nothing else from the folder', async () => {
     const js = await t.get('/graph.js');
     assert.equal(js.status, 200);

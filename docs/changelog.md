@@ -27,6 +27,7 @@ How to keep it (the convention in every Edgemodders repo):
 ### Changed
 
 - The header row shown before EDGEmods' own arrives matches it: Recent (once New) and News.
+- EDGEdb's pages follow the theme picked on edgemods.ai: in the Red HUD the pages, the database map, the heatmap, the Overview's chart and the console's graph are red, with a chart palette of their own (corals, oranges, ambers, cyan, sky blues and teals; `red` in `api/palette.json`). The account menu has the theme picker, and picking one loads the page again in it.
 - A file's, scene's, sector's, quest phase's or record's page has **Open in VS Code** and **Open in EDGEkit**: with the EDGEdb extension there, the file opens in the EDGE tool that edits it (REDcode's sector or 3D view, EDGEmat, EDGEwave, ...).
 - The graphs' colours come from edgemods.ai's own palette: greens, cyans, yellows and blues, with the warm and cool colours next to them and softer versions of the core colours, in the database map, the heatmap, the Overview's explanation chart and the console's graph. No more pinks and purples. The original colours are kept in `api/palette.json` to switch back to.
 
