@@ -10,7 +10,7 @@
 
 # EDGEdb
 
-> **Status: early build, 2027-01-01.** Live on edgemods.ai at https://edgemods.ai/edgedb/ for anyone signed in to EDGEmods (since 2027-01-01), while it is built and tested: the 2.51 database, the API ([its page](https://edgemodders.github.io/EDGEdb/api.html)) and the pages. The VS Code extension is being built (DB4), not released. The design is in the [docs](https://edgemodders.github.io/EDGEdb/design.html).
+> **Status: early build, 2027-01-01.** Live on edgemods.ai at https://edgemods.ai/edgedb/ for anyone signed in to EDGEmods (since 2027-01-01), while it is built and tested: the 2.51 database, the API ([its page](https://edgemodders.github.io/EDGEdb/api.html)) and the pages. The VS Code extension is built (DB4 to DB6, not released): Search and Filter, a file's tab, the website's pages in a tab, every game file opening in the EDGE tool that edits it, and an MCP server for assistants; on edgemods.ai, a file's page opens it in VS Code or EDGEkit. The design is in the [docs](https://edgemodders.github.io/EDGEdb/design.html).
 
 EDGEdb is a read-only database of the shipped Cyberpunk 2077 game files, for stock 2.5 and 2.51. Pick a file, a TweakDB record, a material, a scene or a world sector, and see what it is, which files refer to it, what it points to, and where a trail stops because the game does not ship the file it asks for.
 
